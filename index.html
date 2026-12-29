@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>obrapp · Proyectos de obra</title>
+<meta name="description" content="obrapp: tus proyectos de obra en un solo lugar. Bitácora, presupuesto, números generadores, planos y memorias de cálculo por proyecto.">
+<meta name="theme-color" content="#2E3A1F">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Misma identidad que la bitácora: verde militar institucional + naranja de acento; Barlow. */
+:root{color-scheme:light dark;--g1:#2E3A1F;--g2:#475A2E;--g3:#6B7F52;--g4:#A5B68A;--g5:#D6E0C6;--o1:#F57C00;--o2:#F7931E;--o4:#FBB066;
+--bg:light-dark(#F2F4EE,#1B1F22);--card:light-dark(#FFFFFF,color-mix(in srgb,#2B2B2B 82%,#2E3A1F));--ink:light-dark(#1B1F22,#FFFFFF);--mute:light-dark(#6D6D6D,color-mix(in srgb,#D9D9D9 78%,#2B2B2B));--line:light-dark(#D9D9D9,color-mix(in srgb,#6D6D6D 45%,#2B2B2B));--field:light-dark(#F7F8F4,#1B1F22);--acc2:light-dark(#FDEBD6,#3B2A15);--accT:light-dark(#B45800,#FBB066);--gT:light-dark(#475A2E,#A5B68A);
+--shadow:light-dark(0 1px 2px rgba(27,31,34,.06),0 1px 2px rgba(0,0,0,.4));--shadow2:light-dark(0 8px 24px rgba(46,58,31,.08),0 10px 28px rgba(0,0,0,.35))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--o1);outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#2E3A1F,#27321A);color:#fff;padding:10px max(4vw,14px) 12px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.top .row{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+.brand{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:24px;flex:1;display:flex;align-items:center;gap:8px;line-height:1.1;min-width:0}
+.brand b{width:12px;height:24px;background:var(--o1);border-radius:2px;flex:none}
+.brand small{display:block;font:500 14px Barlow,sans-serif;color:var(--g5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk{width:44px;height:44px;border-radius:10px;border:1px solid var(--g3);background:var(--g2);color:#fff;display:grid;place-items:center;flex:none}
+main{max-width:760px;margin:0 auto;padding:14px max(3vw,12px) 60px}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 14px}
+.mh h1{font-size:30px;padding-bottom:6px;position:relative}.mh h1::after{content:"";position:absolute;left:0;bottom:0;width:58px;height:4px;border-radius:2px;background:var(--o1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow),var(--shadow2)}
+.card h2{font-size:20px;margin-bottom:10px}
+.note{font-size:14px;color:var(--mute);margin:4px 2px 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--o1);border-color:var(--o1);color:#fff;box-shadow:0 2px 8px rgba(245,124,0,.28)}
+.btn.wa{background:#4CAF50;border-color:#4CAF50;color:#fff}
+.btn.dk{background:var(--g2);border-color:var(--g3);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--mute)}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.in{width:100%;min-height:44px;border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:9px 12px;font-size:16px}
+.in:focus{outline:none;border-color:var(--o1);box-shadow:0 0 0 3px rgba(245,124,0,.18)}
+.f{display:block;margin-bottom:10px}.f>span{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
+@media(max-width:380px){.hbar{grid-template-columns:minmax(0,1fr)}}
+.empty{text-align:center;color:var(--mute);padding:26px 12px;border:1.5px dashed var(--line);border-radius:14px;background:var(--card)}
+/* tarjetas de proyecto */
+.pj{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;border-left:4px solid var(--o1);cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
+@media(max-width:460px){.pj{grid-template-columns:minmax(0,1fr)}}
+.por{border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(135deg,#475A2E,#2E3A1F);color:var(--g5);display:grid;place-items:center;font-size:13px;font-weight:600}
+@media(max-width:460px){.por{aspect-ratio:16/7}}
+.por img{width:100%;height:100%;object-fit:cover;display:block}
+.por svg{width:40px;height:40px}
+.pjh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.pjh h2{font-size:22px;margin:0;flex:1 1 auto}
+.est{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--g4);color:var(--g1)}
+.est i{width:7px;height:7px;border-radius:50%;background:var(--g1)}
+.est.e1{background:var(--o4);color:#5a2c00}.est.e1 i{background:var(--o1)}.est.e2{background:#D9D9D9;color:#2B2B2B}.est.e2 i{background:#6D6D6D}
+.ubi{color:var(--mute);font-size:14px;margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chp{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--field);border:1px solid var(--line);color:var(--mute)}
+.chp b{color:var(--ink)}
+/* módulos del proyecto */
+.hero{background:var(--g1);color:#fff;border-radius:16px;padding:16px;margin-bottom:14px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;background-image:repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.05) 39px 40px),repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.05) 39px 40px)}
+@media(max-width:460px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:28px}.hero .ubi{color:var(--g5)}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px;margin:6px 0 0}
+.dl dt{font-size:12px;color:var(--g4)}.dl dd{margin:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:380px){.mods{grid-template-columns:minmax(0,1fr)}}
+.mod{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;text-align:left;box-shadow:var(--shadow);min-height:150px;text-decoration:none;color:inherit;position:relative}
+.mod:hover{border-color:var(--o1)}
+.mod .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--o1);color:#fff}
+.mod .ic svg{width:26px;height:26px}
+.mod b{font:700 19px "Barlow Semi Condensed",sans-serif;line-height:1.1}
+.mod span{font-size:13.5px;color:var(--mute);line-height:1.3}
+.mod em{font-style:normal;font-size:13px;font-weight:700;color:var(--accT);margin-top:auto}
+.mod.off{opacity:.6;cursor:default}.mod.off .ic{background:var(--g3)}
+.mod .pr{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;background:var(--field);border:1px solid var(--line);border-radius:20px;padding:1px 8px;color:var(--mute)}
+.sinc{display:flex;align-items:center;gap:12px;border-left:4px solid var(--g3)}
+.sinc.err{border-left-color:var(--o1)}.sinc .ic2{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--g4);color:var(--g1);flex:none}
+.sinc.err .ic2{background:var(--acc2);color:var(--o1)}.sinc .tx{flex:1;min-width:0}.sinc .tx b{display:block}.sinc .tx span{font-size:13.5px;color:var(--mute)}
+.girando svg{animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.nube{width:44px;height:44px;border-radius:10px;border:1px solid var(--g3);background:var(--g2);color:#fff;display:grid;place-items:center;flex:none}
+.resp{border-left:4px solid var(--g3)}.resp.warn{border-left-color:var(--o1)}.rec{color:var(--accT)}
+/* hoja inferior */
+.ov{position:fixed;inset:0;z-index:15;background:rgba(27,31,34,.6);display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.dlg{background:var(--card);width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;border-top:4px solid var(--g1);padding:24px 16px calc(18px + env(safe-area-inset-bottom));position:relative}
+.dlg::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:4px;border-radius:2px;background:var(--line)}
+.dlg h2{font-size:24px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2E3A1F;border-left:4px solid var(--o1);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(560px,calc(100vw - 20px));z-index:40;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--g3);border-radius:14px;padding:12px 14px;box-shadow:0 12px 36px rgba(0,0,0,.3)}
+.aviso p{margin:4px 0;font-size:14px}.aviso .nm{font-weight:600;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+  <button class="bk" id="bk" hidden aria-label="Volver a proyectos"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="brand"><b></b><div id="ttl">obrapp<small>Proyectos de obra</small></div></div>
+  <button class="nube" id="bNube" hidden aria-label="Sincronizar ahora"><svg class="i" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg></button>
+</div></header>
+<main id="main"></main>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<script src="comun/obrapp.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const mx=n=>'$'+(+n||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtF=f=>f?f.split('-').reverse().join('/'):'';
+const ESTADOS=['En proceso','Suspendida','Terminada'];
+const IC={
+ obra:'<svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg>',
+ bit:'<svg class="i" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2z"/><path d="M6 19a2 2 0 0 1 2-2h11M10 7h6M10 11h6"/></svg>',
+ ppto:'<svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>',
+ gen:'<svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11M13 13h4M13 16h4"/></svg>',
+ pla:'<svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
+ mem:'<svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg>',
+ est:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)};
+const dlg=h=>{$('dlg').innerHTML=h;$('ov').classList.add('on');const f=$('dlg').querySelector('input,select,textarea');f&&f.focus()};
+const close=()=>$('ov').classList.remove('on');
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const alertBox=m=>dlg(`<p>${esc(m)}</p><div class="acts"><button class="btn pri" data-close>Entendido</button></div>`);
+
+// --- almacenamiento compartido con los módulos ---
+const OB=OBRAPP;
+const lista=()=>OB.leer().lista;
+const DATOS0=()=>({nombre:'',ubic:'',contrato:'',cliente:'',contratista:'',supervisor:'',residente:'',inicio:'',fin:'',estado:'En proceso',desc:'',portada:''});
+function idbAbrir(nombre,store){return new Promise(r=>{try{const q=indexedDB.open(nombre,1);q.onupgradeneeded=()=>q.result.createObjectStore(store);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function idbTodo(db,store){return new Promise(r=>{const o={};if(!db)return r(o);try{const q=db.transaction(store).objectStore(store).openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r(o);o[c.key]=c.value;c.continue()};q.onerror=()=>r(o)}catch(e){r(o)}})}
+function idbGet(db,store,k){return new Promise(r=>{if(!db)return r(null);try{const q=db.transaction(store).objectStore(store).get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function idbPut(db,store,k,v){return new Promise(r=>{if(!db)return r();try{const t=db.transaction(store,'readwrite');t.objectStore(store).put(v,k);t.oncomplete=()=>r();t.onerror=()=>r()}catch(e){r()}})}
+const bitDB=()=>idbAbrir('bitacora-obra','kv');
+const pptoDB=pid=>idbAbrir('obrapp-presupuesto:'+pid,'img');
+const pptoKey=pid=>'obrapp-ppto-v2:'+pid;
+const leerPpto=pid=>{try{return JSON.parse(localStorage.getItem(pptoKey(pid)))}catch(e){return null}};
+
+// Resumen de lo que lleva cada módulo (para las tarjetas)
+let BIT=null; // estado de la bitácora
+async function cargarBit(){const db=await bitDB();BIT=await idbGet(db,'kv','state');db&&db.close();return BIT}
+function resumen(pid){
+  const P=leerPpto(pid),it=P&&P.items||[];
+  const sub=it.reduce((a,i)=>a+(+i.cant||0)*(+i.pu||0),0),gens=it.filter(i=>i.gen&&i.gen.rows&&i.gen.rows.length).length;
+  const ob=BIT&&BIT.obras?BIT.obras.find(o=>o.proyecto===pid):null,notas=ob?BIT.notas.filter(n=>n.obraId===ob.id):[];
+  const ult=notas.map(n=>n.fecha).sort().pop();
+  return {total:sub*1.16,conceptos:it.length,gens,planos:P&&P.planos?P.planos.length:0,notas:notas.length,ult,bplanos:ob?BIT.planos.filter(p=>p.obraId===ob.id).length:0};
+}
+// Obras que ya estaban en la bitácora sin proyecto: se vuelven proyectos para que aparezca todo lo creado.
+async function adoptar(){
+  if(!BIT||!BIT.obras)return;const d=OB.leer();let n=0;
+  for(const o of BIT.obras){if(o.proyecto&&d.lista.some(p=>p.id===o.proyecto))continue;
+    const id='p'+uid(),datos=DATOS0();OB.CAMPOS.forEach(k=>{if(o[k]!=null)datos[k]=String(o[k])});datos.nombre=datos.nombre||'Obra sin nombre';
+    d.lista.push({id,datos,creado:Date.now(),mod:Date.now()});o.proyecto=id;n++}
+  if(n){OB.escribir(d);const db=await bitDB();await idbPut(db,'kv','state',BIT);db&&db.close()}
+}
+
+// --- vistas ---
+function ruta(){const m=location.hash.match(/^#\/p\/(.+)$/);return m?{v:'p',id:decodeURIComponent(m[1])}:{v:'home'}}
+let QP='';
+function render(){
+  const r=ruta();
+  if(r.v==='p'&&OB.proyecto(r.id))vProyecto(r.id);else vInicio();
+  scrollTo(0,0);
+}
+function tarjetaPj(p){const d=p.datos,ei=Math.max(0,ESTADOS.indexOf(d.estado)),r=resumen(p.id);
+  return `<button class="card pj" data-abrir="${p.id}"><div class="por">${d.portada?`<img src="${d.portada}" alt="">`:IC.obra}</div>
+  <div><div class="pjh"><h2>${esc(d.nombre)}</h2><span class="est e${ei}"><i></i>${esc(d.estado||'En proceso')}</span></div>
+  <p class="ubi">${esc(d.ubic||'Sin ubicación')}${d.contrato?' · Contrato '+esc(d.contrato):''}</p>
+  <div class="chips"><span class="chp">Bitácora <b>${r.notas}</b> nota${r.notas===1?'':'s'}</span><span class="chp">Presupuesto <b>${mx(r.total)}</b></span><span class="chp">Generadores <b>${r.gens}/${r.conceptos}</b></span><span class="chp">Planos <b>${r.planos+r.bplanos}</b></span></div></div></button>`}
+function vInicio(){
+  $('bk').hidden=true;$('ttl').innerHTML='obrapp<small>Proyectos de obra</small>';
+  const q=QP.toLowerCase(),L=lista().filter(p=>!q||[p.datos.nombre,p.datos.ubic,p.datos.contrato,p.datos.cliente].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.mod||0)-(a.mod||0));
+  const ult=localStorage.getItem('obrapp:ultResp'),vence=lista().length&&(!ult||(Date.now()-new Date(ult))/864e5>7);
+  $('main').innerHTML=`${tarjetaSinc()}<div class="mh"><h1>Mis proyectos</h1></div>
+  <div class="hbar"><input class="in" id="qp" type="search" placeholder="Buscar proyecto, ubicación o contrato" value="${esc(QP)}" aria-label="Buscar proyecto"><button class="btn pri" id="nuevo">${IC.plus}Nuevo proyecto</button></div>
+  ${L.length?L.map(tarjetaPj).join(''):`<div class="empty">${lista().length?'Ningún proyecto coincide.':'Aún no tienes proyectos. Crea uno o restaura un respaldo (de obrapp, de la bitácora o del presupuesto).'}</div>`}
+  <section class="card resp ${vence?'warn':''}"><h2>Respaldo general</h2>
+  <p class="note" style="margin:0">Además de la nube, puedes guardar un archivo de respaldo. ${ult?'Último respaldo: <b>'+new Date(ult).toLocaleDateString('es-MX')+'</b>.':'Aún no has respaldado.'} ${vence?'<b class="rec">Te recomiendo respaldar.</b>':''}</p>
+  <p class="note" style="margin:6px 0 0">Restaurar acepta respaldos de obrapp y también los de la bitácora y del presupuesto que ya tienes.</p>
+  <div class="acts"><button class="btn" id="respTodo">Respaldar todo</button><button class="btn wa" id="waTodo">Enviar por WhatsApp</button><label class="btn">Restaurar<input type="file" id="fRest" accept=".json,.txt,application/json,text/plain" hidden></label></div></section>`;
+  const f=$('qp');if(document.activeElement===f||QP){f.focus();f.setSelectionRange(QP.length,QP.length)}
+}
+function vProyecto(id){
+  const p=OB.proyecto(id),d=p.datos,r=resumen(id),ei=Math.max(0,ESTADOS.indexOf(d.estado));
+  $('bk').hidden=false;$('ttl').innerHTML=`${esc(d.nombre)}<small>${esc(d.ubic||'Proyecto de obra')}</small>`;
+  const q='?proyecto='+encodeURIComponent(id);
+  $('main').innerHTML=`<section class="hero"><div class="por">${d.portada?`<img src="${d.portada}" alt="">`:IC.obra}</div>
+  <div><div class="pjh"><h1>${esc(d.nombre)}</h1><span class="est e${ei}"><i></i>${esc(d.estado||'En proceso')}</span></div><p class="ubi">${esc(d.ubic||'Sin ubicación')}${d.contrato?' · Contrato '+esc(d.contrato):''}</p>
+  <dl class="dl"><div><dt>Cliente / dependencia</dt><dd>${esc(d.cliente||'—')}</dd></div><div><dt>Contratista</dt><dd>${esc(d.contratista||'—')}</dd></div><div><dt>Supervisión</dt><dd>${esc(d.supervisor||'—')}</dd></div><div><dt>Residencia</dt><dd>${esc(d.residente||'—')}</dd></div></dl></div></section>
+  <div class="mh" style="margin-top:4px"><h1 style="font-size:24px">Actividades</h1><button class="btn sm" id="editar">Editar datos</button></div>
+  <div class="mods">
+   <a class="mod" href="bitacora/index.html${q}"><span class="ic">${IC.bit}</span><b>Bitácora de obra</b><span>Notas diarias, trabajos, fotos y planos marcados.</span><em>${r.notas?`${r.notas} nota${r.notas===1?'':'s'}${r.ult?' · última '+fmtF(r.ult):''}`:'Sin notas todavía'}</em></a>
+   <a class="mod" href="presupuesto/index.html${q}&tab=pres"><span class="ic">${IC.ppto}</span><b>Presupuesto</b><span>Conceptos del tabulador CDMX por etapas y partidas.</span><em>${r.conceptos?`${mx(r.total)} · ${r.conceptos} concepto${r.conceptos===1?'':'s'}`:'Sin conceptos todavía'}</em></a>
+   <a class="mod" href="presupuesto/index.html${q}&tab=gen"><span class="ic">${IC.gen}</span><b>Números generadores</b><span>Catálogo de conceptos con su generador y croquis.</span><em>${r.conceptos?`${r.gens} de ${r.conceptos} cuantificados`:'Primero arma el presupuesto'}</em></a>
+   <a class="mod" href="presupuesto/index.html${q}&tab=pla"><span class="ic">${IC.pla}</span><b>Biblioteca de planos</b><span>Planos del proyecto en imagen o PDF.</span><em>${r.planos} plano${r.planos===1?'':'s'}${r.bplanos?` · ${r.bplanos} en bitácora`:''}</em></a>
+   <a class="mod" href="presupuesto/index.html${q}&tab=pdf"><span class="ic">${IC.est}</span><b>Libro PDF</b><span>Presupuesto, catálogo, generadores y planos en un solo PDF.</span><em>Imprimir o enviar</em></a>
+   <div class="mod off" aria-disabled="true"><span class="pr">Próximamente</span><span class="ic">${IC.mem}</span><b>Memorias de cálculo</b><span>Sanitaria, hidráulica, eléctrica y gas.</span><em>Se integra después</em></div>
+  </div>
+  <section class="card resp"><h2>Respaldar y compartir este proyecto</h2>
+  <p class="note" style="margin:0">Un solo archivo con los datos, la bitácora (notas, fotos y planos), el presupuesto, los generadores y los planos. Con él lo abres en otro teléfono con «Restaurar».</p>
+  <div class="acts"><button class="btn pri" data-resp="${id}">Respaldar proyecto</button><button class="btn wa" data-wa="${id}">Enviar por WhatsApp</button></div></section>
+  <section class="card"><h2>Eliminar proyecto</h2><p class="note" style="margin:0">Borra el proyecto y todo lo que tiene en este teléfono. Respáldalo antes.</p><div class="acts"><button class="btn ghost" data-borrar="${id}">Eliminar proyecto</button></div></section>`;
+}
+
+// --- crear y editar proyecto ---
+function leerURL(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})}
+function miniatura(src,max=640){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};im.onerror=()=>ok('');im.src=src})}
+function dlgProyecto(id){
+  const p=id?OB.proyecto(id):null,d=p?p.datos:DATOS0();let por=d.portada;
+  const C=[['nombre','Nombre de la obra *'],['ubic','Ubicación / dirección'],['contrato','Número de contrato'],['cliente','Cliente o dependencia'],['contratista','Contratista'],['supervisor','Supervisor'],['residente','Residente de obra']];
+  dlg(`<h2>${p?'Datos del proyecto':'Nuevo proyecto'}</h2>${C.map(([k,l])=>`<label class="f"><span>${l}</span><input class="in" data-of="${k}" value="${esc(d[k]||'')}"></label>`).join('')}
+  <div class="g2"><label class="f"><span>Inicio</span><input class="in" type="date" data-of="inicio" value="${esc(d.inicio||'')}"></label><label class="f"><span>Término programado</span><input class="in" type="date" data-of="fin" value="${esc(d.fin||'')}"></label></div>
+  <label class="f"><span>Estado</span><select class="in" data-of="estado">${ESTADOS.map(e=>`<option ${d.estado===e?'selected':''}>${e}</option>`).join('')}</select></label>
+  <label class="f"><span>Descripción breve</span><textarea class="in" data-of="desc" rows="2">${esc(d.desc||'')}</textarea></label>
+  <div class="acts" style="margin-top:0"><label class="btn"><span id="porT">${d.portada?'Cambiar foto de portada':'Foto de portada'}</span><input type="file" id="fPor" accept="image/*" hidden></label></div>
+  <div class="acts"><button class="btn pri" id="pOk">${p?'Guardar':'Crear proyecto'}</button><button class="btn" data-close>Cancelar</button></div>`);
+  $('fPor').onchange=async e=>{const f=e.target.files[0];if(f){por=await miniatura(await leerURL(f));$('porT').textContent='Foto lista ✓'}};
+  $('pOk').onclick=()=>{const n={...d};$('dlg').querySelectorAll('[data-of]').forEach(i=>n[i.dataset.of]=i.value.trim());
+    if(!n.nombre){$('dlg').querySelector('[data-of=nombre]').focus();return}n.portada=por;
+    const D=OB.leer();if(p){const x=D.lista.find(y=>y.id===id);x.datos=n;x.mod=Date.now()}else{const nid='p'+uid();D.lista.push({id:nid,datos:n,creado:Date.now(),mod:Date.now()});id=nid}
+    if(!OB.escribir(D)){alertBox('No se pudo guardar: el almacenamiento del navegador está lleno.');return}
+    close();if(p)render();else location.hash='#/p/'+encodeURIComponent(id);toast(p?'Datos guardados':'Proyecto creado')};
+}
+
+// --- respaldo por proyecto (como en la bitácora) ---
+const nomArchivo=t=>String(t||'obra').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\s.-]/g,'').replace(/\s+/g,' ').trim()||'obra';
+const fechaArchivo=()=>{const n=new Date(),z=x=>String(x).padStart(2,'0');return `${z(n.getDate())}-${z(n.getMonth()+1)}-${n.getFullYear()} ${z(n.getHours())}h${z(n.getMinutes())}`};
+function idsBitacora(B,oid){const ids=[];const ob=B.obras.find(o=>o.id===oid);if(ob&&ob.portada)ids.push(ob.portada);
+  B.notas.filter(n=>n.obraId===oid).forEach(n=>{(n.zonas||[]).forEach(z=>(z.items||[]).forEach(it=>(it.fotos||[]).forEach(f=>ids.push(f.id))));(n.laminas||[]).forEach(l=>ids.push(l.id))});
+  B.planos.filter(p=>p.obraId===oid).forEach(p=>{ids.push(p.id);(p.capas||[]).forEach(c=>ids.push(c.id))});return ids}
+async function paqueteProyecto(pid){
+  const p=OB.proyecto(pid);const out={proyecto:p,presupuesto:leerPpto(pid),pptoImg:{},bitacora:null};
+  const pdb=await pptoDB(pid);out.pptoImg=await idbTodo(pdb,'img');pdb&&pdb.close();
+  const db=await bitDB();const B=await idbGet(db,'kv','state');
+  if(B&&B.obras){const ob=B.obras.find(o=>o.proyecto===pid);
+    if(ob){const img={};for(const i of idsBitacora(B,ob.id)){const v=await idbGet(db,'kv','img:'+i);if(v)img[i]=v}
+      out.bitacora={obras:[ob],notas:B.notas.filter(n=>n.obraId===ob.id),planos:B.planos.filter(x=>x.obraId===ob.id),img}}}
+  db&&db.close();return out;
+}
+async function armarRespaldo(pid){
+  const ids=pid?[pid]:lista().map(p=>p.id),proyectos=[];for(const i of ids)proyectos.push(await paqueteProyecto(i));
+  const data={app:'obrapp',ver:1,creado:new Date().toISOString(),proyectos};
+  const nom=pid?OB.proyecto(pid).datos.nombre:'todos los proyectos';
+  return {name:`Respaldo obrapp ${nomArchivo(nom)} ${fechaArchivo()}.json`,blob:new Blob([JSON.stringify(data)],{type:'application/json'})};
+}
+let DLS=null;(async()=>{try{if(window.claude&&claude.use)DLS=await claude.use('downloads')}catch(e){DLS=null}})();
+function guardarArchivo(name,blob){if(DLS)return DLS.save({filename:name,data:blob});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return Promise.resolve()}
+const marcarResp=()=>{localStorage.setItem('obrapp:ultResp',new Date().toISOString())};
+async function respaldar(pid,btn){btn.disabled=true;const t=btn.textContent;btn.textContent='Preparando…';
+  try{const r=await armarRespaldo(pid);await guardarArchivo(r.name,r.blob);marcarResp();aviso(r,'Respaldo guardado')}catch(e){alertBox(e&&e.code==='declined'?'Se canceló la descarga.':'No se pudo crear el respaldo.')}
+  finally{btn.disabled=false;btn.textContent=t;if(!ruta().id)render()}}
+async function compartir(r){
+  const intentos=[new File([r.blob],r.name,{type:r.blob.type||'application/octet-stream'}),new File([r.blob],r.name.replace(/\.json$/,'.txt'),{type:'text/plain'})];
+  for(const f of intentos){if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:r.name.replace(/\.[^.]+$/,'')});marcarResp();return}catch(e){if(e&&e.name==='AbortError')return}}}
+  try{await guardarArchivo(r.name,r.blob);marcarResp()}catch(e){}aviso(r,'Archivo guardado',true);
+}
+async function enviar(pid,btn){btn.disabled=true;const t=btn.textContent;btn.textContent='Preparando…';try{await compartir(await armarRespaldo(pid))}finally{btn.disabled=false;btn.textContent=t}}
+function aviso(r,titulo,sinShare){
+  document.querySelector('.aviso')?.remove();const el=document.createElement('div');el.className='aviso';el.setAttribute('role','status');
+  el.innerHTML=`<b>${esc(titulo)}</b><p class="nm">${esc(r.name)}</p><p class="note" style="margin:4px 0">${sinShare?'Este navegador no deja mandarlo directo. Ya quedó en <b>Descargas</b>: en WhatsApp toca el clip › Documento y elígelo.':'Quedó en tu carpeta de <b>Descargas</b>.'}</p>
+  <div class="acts">${sinShare?'<a class="btn wa" href="https://wa.me/" target="_blank" rel="noopener">Abrir WhatsApp</a>':'<button class="btn wa" data-av="wa">Enviar por WhatsApp</button>'}<button class="btn" data-av="x">Listo</button></div>`;
+  document.body.appendChild(el);el.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;el.remove();if(b.dataset.av==='wa')compartir(r)});
+  setTimeout(()=>el.isConnected&&el.remove(),20000);
+}
+
+// --- restaurar: obrapp, bitácora o presupuesto ---
+async function ponerProyecto(pk){
+  const D=OB.leer(),i=D.lista.findIndex(x=>x.id===pk.proyecto.id);if(i>=0)D.lista[i]=pk.proyecto;else D.lista.push(pk.proyecto);OB.escribir(D);
+  const pid=pk.proyecto.id;
+  if(pk.presupuesto)localStorage.setItem(pptoKey(pid),JSON.stringify(pk.presupuesto));
+  if(pk.pptoImg&&Object.keys(pk.pptoImg).length){const db=await pptoDB(pid);for(const [k,v] of Object.entries(pk.pptoImg))await idbPut(db,'img',k,v);db&&db.close()}
+  if(pk.bitacora)await ponerBitacora(pk.bitacora,pid);
+}
+async function ponerBitacora(b,pid){
+  const db=await bitDB();let B=await idbGet(db,'kv','state');
+  if(!B||!B.obras)B={v:2,view:'obras',obra:null,obras:[],notas:[],planos:[],cur:null};
+  for(const o of b.obras){if(pid)o.proyecto=pid;const ids=new Set([o.id]);
+    B.obras=B.obras.filter(x=>x.id!==o.id);B.notas=B.notas.filter(n=>n.obraId!==o.id);B.planos=B.planos.filter(p=>p.obraId!==o.id);B.obras.push(o)}
+  B.notas.push(...(b.notas||[]));B.planos.push(...(b.planos||[]));
+  await idbPut(db,'kv','state',B);for(const [k,v] of Object.entries(b.img||{}))await idbPut(db,'kv','img:'+k,v);db&&db.close();BIT=B;
+}
+async function restaurar(file){
+  let data;try{data=JSON.parse(await file.text())}catch(e){}
+  if(!data){alertBox('No se pudo leer ese archivo.');return}
+  if(data.app==='obrapp'&&Array.isArray(data.proyectos)){for(const pk of data.proyectos)await ponerProyecto(pk);
+    toast(`Restaurado: ${data.proyectos.length} proyecto${data.proyectos.length===1?'':'s'}`)}
+  else if(data.app==='bitacora-obra'&&Array.isArray(data.obras)){
+    // Cada obra de la bitácora se vuelve un proyecto
+    for(const o of data.obras){const D=OB.leer();let p=D.lista.find(x=>x.id===o.proyecto);
+      if(!p){const datos=DATOS0();OB.CAMPOS.forEach(k=>{if(o[k]!=null)datos[k]=String(o[k])});datos.nombre=datos.nombre||'Obra sin nombre';
+        const pi=o.portada&&data.img&&data.img[o.portada];if(pi)datos.portada=await miniatura(pi);
+        p={id:'p'+uid(),datos,creado:Date.now(),mod:Date.now()};D.lista.push(p);OB.escribir(D)}
+      await ponerBitacora({obras:[o],notas:(data.notas||[]).filter(n=>n.obraId===o.id),planos:(data.planos||[]).filter(x=>x.obraId===o.id),img:data.img},p.id)}
+    toast(`Bitácora restaurada: ${data.obras.length} obra${data.obras.length===1?'':'s'} como proyecto${data.obras.length===1?'':'s'}`)}
+  else if(data.app==='obrapp-presupuesto'&&data.presupuesto){
+    const P=data.presupuesto,datos={...DATOS0(),...(P.datos||{})};datos.nombre=datos.nombre||'Presupuesto';
+    const D=OB.leer(),pid='p'+uid();D.lista.push({id:pid,datos,creado:Date.now(),mod:Date.now()});OB.escribir(D);
+    await ponerProyecto({proyecto:D.lista.at(-1),presupuesto:P,pptoImg:data.img||{}});toast(`Presupuesto «${datos.nombre}» restaurado como proyecto`)}
+  else{alertBox('Ese archivo no es un respaldo de obrapp, de la bitácora ni del presupuesto.');return}
+  await cargarBit();render();
+}
+async function borrar(pid){
+  const p=OB.proyecto(pid);
+  dlg(`<h2>Eliminar proyecto</h2><p>¿Eliminar <b>${esc(p.datos.nombre)}</b> con su bitácora, presupuesto, generadores y planos de este teléfono? No se puede deshacer.</p><div class="acts"><button class="btn pri" id="bOk">Eliminar</button><button class="btn" data-close>Cancelar</button></div>`);
+  $('bOk').onclick=async()=>{if(p.sinc)marcarBorrado(pid);await borrarLocal(pid);close();location.hash='#/';toast('Proyecto eliminado');sincronizar(true)};
+}
+async function borrarLocal(pid){
+    {const D=OB.leer();D.lista=D.lista.filter(x=>x.id!==pid);OB.escribir(D);localStorage.removeItem(pptoKey(pid));
+    try{indexedDB.deleteDatabase('obrapp-presupuesto:'+pid)}catch(e){}
+    const db=await bitDB();const B=await idbGet(db,'kv','state');
+    if(B&&B.obras){const ob=B.obras.find(o=>o.proyecto===pid);if(ob){const ids=idsBitacora(B,ob.id);B.obras=B.obras.filter(o=>o.id!==ob.id);B.notas=B.notas.filter(n=>n.obraId!==ob.id);B.planos=B.planos.filter(x=>x.obraId!==ob.id);
+      if(B.obra===ob.id){B.obra=null;B.view='obras'}await idbPut(db,'kv','state',B);try{const t=db.transaction('kv','readwrite');ids.forEach(i=>t.objectStore('kv').delete('img:'+i))}catch(e){}}}
+    db&&db.close();await cargarBit();}
+}
+
+// --- sincronización entre computadora, teléfono y tableta (nube privada de tu cuenta de Claude) ---
+let NUBE={db:null,assets:null,col:null,estado:'buscando',msg:'',ocupado:false};
+const BORR='obrapp:borrados',equipo=()=>{let e=localStorage.getItem('obrapp:equipo');if(!e){const u=navigator.userAgent;e=/iPad|Tablet/i.test(u)||(/Android/i.test(u)&&!/Mobile/i.test(u))||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'Tableta':/iPhone|Android.*Mobile|Mobile/i.test(u)?'Teléfono':'Computadora';localStorage.setItem('obrapp:equipo',e)}return e};
+const marcarBorrado=pid=>{const b=JSON.parse(localStorage.getItem(BORR)||'[]');if(!b.includes(pid))b.push(pid);localStorage.setItem(BORR,JSON.stringify(b))};
+function hace(t){if(!t)return'nunca';const m=Math.round((Date.now()-t)/6e4);return m<1?'hace un momento':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:new Date(t).toLocaleDateString('es-MX')}
+function tarjetaSinc(){
+  if(NUBE.estado==='no')return `<section class="card sinc"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></span><div class="tx"><b>Trabajo guardado en este equipo</b><span>Para pasarlo a otro equipo usa Respaldar y Restaurar (abajo).</span></div></section>`;
+  const ult=+localStorage.getItem('obrapp:ultSinc')||0,err=NUBE.estado==='error';
+  const txt=NUBE.estado==='buscando'?'Conectando con tu nube…':NUBE.ocupado?NUBE.msg||'Sincronizando…':err?NUBE.msg:`Sincronizado ${hace(ult)} · este equipo: ${equipo()}`;
+  return `<section class="card sinc ${err?'err':''}"><span class="ic2 ${NUBE.ocupado?'girando':''}"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span>
+  <div class="tx"><b>Computadora, teléfono y tableta</b><span id="sTxt">${esc(txt)}</span></div><button class="btn sm ${err?'pri':''}" id="bSinc" ${NUBE.ocupado||NUBE.estado==='buscando'?'disabled':''}>Sincronizar</button></section>`;
+}
+function pintarSinc(){const c=document.querySelector('.sinc');if(c){const t=document.createElement('div');t.innerHTML=tarjetaSinc();c.replaceWith(t.firstElementChild||t)}
+  const n=$('bNube');n.hidden=NUBE.estado==='no'||NUBE.estado==='buscando';n.classList.toggle('girando',NUBE.ocupado)}
+async function iniciarNube(){
+  let ok=false;const t=setTimeout(()=>{if(!ok){NUBE.estado='no';pintarSinc();if(ruta().v==='home')render()}},12000);
+  try{if(!window.claude||!claude.use)throw 0;
+    const [db,user,assets]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('assets')]);
+    const id=user&&await user.id();if(!db||!id)throw 0;
+    NUBE.db=db;NUBE.assets=assets;NUBE.col=db.collection('data/users/'+id);NUBE.estado='lista';ok=true;clearTimeout(t);
+  }catch(e){ok=true;clearTimeout(t);NUBE.estado='no'}
+  pintarSinc();if(ruta().v==='home')render();
+  if(NUBE.estado==='lista')sincronizar(true);
+}
+// Texto largo en varios documentos (cada documento admite ~256 KB)
+const TROZO=100000;
+async function ponerTexto(base,txt,antes){const n=Math.max(1,Math.ceil(txt.length/TROZO));
+  for(let i=0;i<n;i++)await NUBE.col.doc(base+'~'+i).set({s:txt.slice(i*TROZO,(i+1)*TROZO)});
+  for(let i=n;i<(antes||0);i++)await NUBE.col.doc(base+'~'+i).delete();return n}
+async function leerTexto(base,n){let t='';for(let i=0;i<n;i++){const s=await NUBE.col.doc(base+'~'+i).get();if(!s.exists)throw new Error('incompleto');t+=s.data().s}return t}
+async function borrarTexto(base,n){for(let i=0;i<(n||0);i++)await NUBE.col.doc(base+'~'+i).delete()}
+const aBlob=u=>fetch(u).then(r=>r.blob());
+const aURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+async function subirImg(dataUrl){const b=await aBlob(dataUrl);const tipo=/^data:image\/png/.test(dataUrl)?'image/png':/^data:image\/webp/.test(dataUrl)?'image/webp':'image/jpeg';return (await NUBE.assets.upload(b,{type:tipo})).id}
+async function bajarImg(aid){const r=await fetch('/_blob/'+aid);if(!r.ok)throw new Error('img');return aURL(await r.blob())}
+function idbClaves(db,store){return new Promise(r=>{if(!db)return r([]);try{const q=db.transaction(store).objectStore(store).getAllKeys();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}})}
+async function subirProyecto(pid,meta){
+  const pk=await paqueteProyecto(pid),p=pk.proyecto,imgs={...(meta&&meta.imgs||{})};
+  if(!NUBE.assets)throw new Error('Sin permiso para subir fotos');
+  const pend=[...Object.entries(pk.pptoImg).map(([k,v])=>['p:'+k,v]),...Object.entries(pk.bitacora?pk.bitacora.img:{}).map(([k,v])=>['b:'+k,v])].filter(([k])=>!imgs[k]);
+  let n=0;for(const [k,v] of pend){NUBE.msg=`Subiendo fotos y planos de «${p.datos.nombre}» (${++n} de ${pend.length})…`;const e=$('sTxt');e&&(e.textContent=NUBE.msg);imgs[k]=await subirImg(v)}
+  const firma=p.datos.portada?p.datos.portada.length+':'+p.datos.portada.slice(-40):'';
+  let portada=meta&&meta.portadaFirma===firma?meta.portada:'';if(p.datos.portada&&!portada)portada=await subirImg(p.datos.portada);
+  const ppN=await ponerTexto('pp.'+pid,JSON.stringify(pk.presupuesto||null),meta&&meta.ppN);
+  const bt=pk.bitacora?{obras:pk.bitacora.obras,notas:pk.bitacora.notas,planos:pk.bitacora.planos}:null;
+  const btN=await ponerTexto('bt.'+pid,JSON.stringify(bt),meta&&meta.btN);
+  const datos={...p.datos};delete datos.portada;
+  await NUBE.col.doc('pj.'+pid).set({id:pid,datos,creado:p.creado||Date.now(),mod:p.mod||Date.now(),imgs,portada,portadaFirma:firma,ppN,btN,equipo:equipo(),borrado:false});
+  return p.mod||Date.now();
+}
+async function bajarProyecto(m){
+  const pid=m.id;NUBE.msg=`Bajando «${m.datos.nombre}»…`;const e=$('sTxt');e&&(e.textContent=NUBE.msg);
+  const pres=JSON.parse(await leerTexto('pp.'+pid,m.ppN||1)),bt=JSON.parse(await leerTexto('bt.'+pid,m.btN||1));
+  const datos={...m.datos,portada:''};if(m.portada){try{datos.portada=await bajarImg(m.portada)}catch(e){}}
+  // fotos y planos que falten en este equipo
+  const pdb=await pptoDB(pid),tengoP=new Set(await idbClaves(pdb,'img'));
+  for(const [k,aid] of Object.entries(m.imgs||{}))if(k.startsWith('p:')&&!tengoP.has(k.slice(2))){try{await idbPut(pdb,'img',k.slice(2),await bajarImg(aid))}catch(e){}}
+  pdb&&pdb.close();
+  if(pres)localStorage.setItem(pptoKey(pid),JSON.stringify(pres));
+  if(bt){const bdb=await bitDB(),tengoB=new Set((await idbClaves(bdb,'kv')).map(String));bdb&&bdb.close();const img={};
+    for(const [k,aid] of Object.entries(m.imgs||{}))if(k.startsWith('b:')&&!tengoB.has('img:'+k.slice(2))){try{img[k.slice(2)]=await bajarImg(aid)}catch(e){}}
+    await ponerBitacora({...bt,img},pid)}
+  const D=OB.leer(),i=D.lista.findIndex(x=>x.id===pid),reg={id:pid,datos,creado:m.creado,mod:m.mod,sinc:m.mod};
+  if(i>=0)D.lista[i]=reg;else D.lista.push(reg);OB.escribir(D);
+}
+const marcaSinc=(pid,mod)=>{const D=OB.leer(),p=D.lista.find(x=>x.id===pid);if(p){p.mod=mod;p.sinc=mod;OB.escribir(D)}};
+async function sincronizar(silencio){
+  if(NUBE.estado!=='lista'&&NUBE.estado!=='error'||NUBE.ocupado)return;
+  NUBE.ocupado=true;NUBE.msg='Revisando cambios…';pintarSinc();let sub=0,baj=0,bor=0,conf=[];
+  try{
+    const snap=await NUBE.col.get();if(snap.metadata&&snap.metadata.fromCache)throw new Error('Sin conexión con la nube. Revisa tu internet.');
+    const remotos={};snap.docs.forEach(d=>{if(d.id.startsWith('pj.'))remotos[d.id.slice(3)]=d.data()});
+    // borrados en este equipo
+    const borr=JSON.parse(localStorage.getItem(BORR)||'[]');
+    for(const pid of borr){const m=remotos[pid];if(m&&!m.borrado){await borrarTexto('pp.'+pid,m.ppN);await borrarTexto('bt.'+pid,m.btN);await NUBE.col.doc('pj.'+pid).set({id:pid,borrado:true,mod:Date.now(),datos:{nombre:m.datos&&m.datos.nombre||''}});bor++}}
+    localStorage.removeItem(BORR);
+    for(const p of OB.leer().lista){
+      const m=remotos[p.id],cambioL=(p.mod||0)>(p.sinc||0);
+      if(!m){marcaSinc(p.id,await subirProyecto(p.id,null));sub++;continue}
+      if(m.borrado){if(cambioL&&p.sinc){marcaSinc(p.id,await subirProyecto(p.id,null));sub++}else if(!borr.includes(p.id)){await borrarLocal(p.id);bor++}continue}
+      const cambioR=(m.mod||0)>(p.sinc||0);
+      if(cambioL&&cambioR){// se editó en dos equipos: gana la versión más reciente
+        if((p.mod||0)>=(m.mod||0)){marcaSinc(p.id,await subirProyecto(p.id,m));sub++}else{await bajarProyecto(m);baj++}conf.push(p.datos.nombre)}
+      else if(cambioL){marcaSinc(p.id,await subirProyecto(p.id,m));sub++}
+      else if(cambioR){await bajarProyecto(m);baj++}
+    }
+    const mios=new Set(OB.leer().lista.map(p=>p.id));
+    for(const [pid,m] of Object.entries(remotos))if(!m.borrado&&!mios.has(pid)&&!borr.includes(pid)){await bajarProyecto(m);baj++}
+    localStorage.setItem('obrapp:ultSinc',Date.now());NUBE.estado='lista';
+    if(!silencio||sub||baj||bor)toast(sub||baj||bor?`Sincronizado: ${sub?sub+' subido'+(sub>1?'s':''):''}${sub&&baj?', ':''}${baj?baj+' bajado'+(baj>1?'s':''):''}${bor?(sub||baj?', ':'')+bor+' eliminado'+(bor>1?'s':''):''}`:'Todo está al día');
+    if(conf.length)alertBox(`«${conf.join('», «')}» se editó en dos equipos desde la última sincronización. Se quedó la versión más reciente. Para evitarlo, sincroniza antes de cambiar de equipo.`);
+  }catch(e){NUBE.estado='error';NUBE.msg=(e&&e.code==='quota_exceeded')?'Se llenó el espacio de la nube. Borra proyectos que ya no uses.':(e&&e.message&&!e.code?e.message:'No se pudo sincronizar. Revisa tu internet e intenta de nuevo.')}
+  NUBE.ocupado=false;await cargarBit();render();pintarSinc();
+}
+
+// --- eventos ---
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.abrir)location.hash='#/p/'+encodeURIComponent(b.dataset.abrir);
+  else if(b.id==='bk')location.hash='#/';
+  else if(b.id==='nuevo')dlgProyecto();
+  else if(b.id==='editar')dlgProyecto(ruta().id);
+  else if(b.dataset.resp)respaldar(b.dataset.resp,b);
+  else if(b.dataset.wa)enviar(b.dataset.wa,b);
+  else if(b.id==='respTodo')respaldar(null,b);
+  else if(b.id==='waTodo')enviar(null,b);
+  else if(b.dataset.borrar)borrar(b.dataset.borrar);
+  else if(b.id==='bNube'||b.id==='bSinc')sincronizar();
+});
+document.addEventListener('input',e=>{if(e.target.id==='qp'){QP=e.target.value;vInicio()}});
+document.addEventListener('change',e=>{if(e.target.id==='fRest'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';restaurar(f)}});
+addEventListener('hashchange',render);
+addEventListener('pageshow',async ev=>{if(ev.persisted){await cargarBit();render()}});
+(async()=>{render();await cargarBit();await adoptar();render();iniciarNube()})();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Deslizar desde la orilla izquierda: cierra la hoja abierta o regresa a Mis proyectos.
+OB.gestoAtras(()=>{if($('ov').classList.contains('on'))close();else if(ruta().v==='p')location.hash='#/'},{puede:()=>$('ov').classList.contains('on')||ruta().v==='p'});
+}
+</script>
+</body>
+</html>

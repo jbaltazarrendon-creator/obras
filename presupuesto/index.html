@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>obrapp · Presupuestos</title>
+<meta name="description" content="Módulo de presupuestos de obrapp: arma tu presupuesto con el Tabulador General de Precios Unitarios de la CDMX, por etapas y partidas, con números generadores.">
+<meta name="theme-color" content="#2E3A1F">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Misma identidad que la bitácora de obra: verde militar institucional + naranja de acento; Barlow. */
+:root{color-scheme:light dark;--g1:#2E3A1F;--g2:#475A2E;--g3:#6B7F52;--g4:#A5B68A;--g5:#D6E0C6;--o1:#F57C00;--o2:#F7931E;--o3:#FB8C00;--o4:#FBB066;
+--bg:light-dark(#F2F4EE,#1B1F22);--card:light-dark(#FFFFFF,color-mix(in srgb,#2B2B2B 82%,#2E3A1F));--ink:light-dark(#1B1F22,#FFFFFF);--mute:light-dark(#6D6D6D,color-mix(in srgb,#D9D9D9 78%,#2B2B2B));--line:light-dark(#D9D9D9,color-mix(in srgb,#6D6D6D 45%,#2B2B2B));--field:light-dark(#F7F8F4,#1B1F22);--acc:#F57C00;--acc2:light-dark(#FDEBD6,#3B2A15);--accT:light-dark(#B45800,#FBB066);--gT:light-dark(#475A2E,#A5B68A);
+--shadow:light-dark(0 1px 2px rgba(27,31,34,.06),0 1px 2px rgba(0,0,0,.4));--shadow2:light-dark(0 8px 24px rgba(46,58,31,.08),0 10px 28px rgba(0,0,0,.35))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#2E3A1F,#27321A);color:#fff;padding:10px max(4vw,14px) 12px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.top .row{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto}
+.brand{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:22px;flex:1;display:flex;align-items:center;gap:8px;line-height:1.1}
+.brand b{width:12px;height:22px;background:var(--o1);border-radius:2px;flex:none}
+.brand small{display:block;font:500 14px Barlow,sans-serif;color:var(--g5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt{text-align:right;line-height:1.1}.tt span{display:block;font-size:12px;color:var(--g5)}.tt b{font:700 22px "Barlow Semi Condensed",sans-serif;color:var(--o2)}
+.sv{color:var(--g4)}
+
+main{max-width:1180px;margin:0 auto;padding:14px max(3vw,12px) 110px}
+.tab1{max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow),var(--shadow2)}
+.card h2{font-size:20px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 small{font:600 13px Barlow,sans-serif;color:var(--mute);margin-left:auto;background:var(--field);border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+.mh{margin:6px 2px 14px}
+.mh h1{display:inline-block;font-size:30px;padding-bottom:6px;position:relative}
+.mh h1::after{content:"";position:absolute;left:0;bottom:0;width:58px;height:4px;border-radius:2px;background:var(--o1)}
+.note{font-size:14px;color:var(--mute);margin:4px 2px 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:15px;cursor:pointer;transition:transform .08s}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--o1);border-color:var(--o1);color:#fff;box-shadow:0 2px 8px rgba(245,124,0,.28)}
+.btn.dk{background:var(--g2);border-color:var(--g3);color:#fff}
+.btn.wa{background:#4CAF50;border-color:#4CAF50;color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--mute)}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.btn.dash{border-style:dashed;color:var(--accT);width:100%}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.f{display:block;margin-bottom:10px}.f>span{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.in,select.in,textarea.in{width:100%;min-height:44px;border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:9px 12px;font-size:16px}
+.in:focus{outline:none;border-color:var(--o1);box-shadow:0 0 0 3px rgba(245,124,0,.18)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.empty{text-align:center;color:var(--mute);padding:24px 10px;border:1.5px dashed var(--line);border-radius:14px;background:var(--card)}
+.lbl{font-size:13px;color:var(--mute);font-weight:600}
+
+/* presupuesto */
+.pmain{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.pmain{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0 8px}
+.chip{min-height:38px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.chip.on{background:var(--g1);border-color:var(--g1);color:#fff}
+.chip small{opacity:.75;font-weight:500;margin-left:6px}
+.chip.add{border-style:dashed;color:var(--accT)}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;padding:4px 0 12px}
+.pt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;min-height:62px;font-size:11px;line-height:1.15;border-radius:12px;border:1.5px solid var(--line);background:var(--card);position:relative}
+.pt i{font-style:normal;font:700 15px "Barlow Semi Condensed",sans-serif;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}
+.pt.on{border:2px solid var(--o1);background:var(--acc2)}
+.pt.off{opacity:.45}
+.pt em{position:absolute;top:2px;right:5px;font-style:normal;font-size:11px;font-weight:700;color:var(--accT)}
+.pt.add{border-style:dashed;color:var(--accT)}.pt.add i{background:none;border:2px dashed var(--o1);color:var(--o1)}
+.ph{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font-size:15px}
+.ph i{width:10px;height:22px;border-radius:2px}.ph b{flex:1;font-family:"Barlow Semi Condensed",sans-serif;font-size:18px}.ph span{font-weight:700}
+.ic{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--g4);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.ic.hasg{border-left-color:var(--o1)}
+.ich{display:flex;align-items:center;gap:8px}
+.k{font-weight:700;color:var(--accT);font-family:"Barlow Semi Condensed",sans-serif;font-size:16px;white-space:nowrap}
+.un{font-size:12px;font-weight:700;background:var(--field);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.ich .mv{margin-left:auto;display:flex;gap:2px;border:1.5px solid var(--line);border-radius:10px;background:var(--field)}
+.ich .mv .x{width:40px;height:36px;color:var(--gT)}
+.ich .mv .x:disabled{opacity:.3;cursor:default}
+.x:focus-visible{outline:3px solid var(--o1)}
+.x{width:36px;height:36px;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;border-radius:8px;cursor:pointer}
+.ds{margin:4px 0 0;font-size:15px;line-height:1.35}
+.gq{margin:2px 0 0;font-size:12.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pf{margin:3px 0 0;font-size:12px;color:var(--gT);font-weight:600}
+.note2{margin:2px 0 0;font-size:12.5px;color:var(--accT)}
+.icn{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;margin-top:8px}
+.icn span{display:block;font-size:12px;color:var(--mute);font-weight:600}.icn b{font-size:15px;white-space:nowrap}.icn .imp{color:var(--ink);font-size:16px}
+.icn div{text-align:right}
+.qty{min-height:40px;text-align:right;padding:6px 10px}
+.qty[readonly]{background:var(--acc2);border-color:var(--o4);font-weight:700}
+.gbtn{margin-top:8px;width:100%;min-height:40px;font-size:14px;color:var(--gT)}
+.gbtn.on{background:var(--acc2);border-color:var(--o4);color:var(--accT)}
+.etot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 2px 6px}
+.etot h2{font-size:24px}.etot b{font:700 22px "Barlow Semi Condensed",sans-serif;color:var(--accT)}
+.tabp{position:sticky;top:84px}
+@media(max-width:860px){.tabp{position:static}}
+.tag{font-size:12.5px;color:var(--mute);margin:-6px 0 8px}
+.cnt{font-size:12px;color:var(--mute);margin:4px 0 0}
+.res{height:min(64vh,760px);overflow:auto;margin-top:6px;overscroll-behavior:contain;border-top:1px solid var(--line)}
+.ri{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px;content-visibility:auto;contain-intrinsic-size:auto 64px}
+.ri p{margin:0}.ri .m{font-size:12px;color:var(--mute);margin-top:2px}
+.ri .rk{font:700 17px "Barlow Semi Condensed",sans-serif;color:var(--accT);letter-spacing:.3px;margin-bottom:3px;padding-bottom:3px;border-bottom:1px dashed var(--line);display:inline-block}
+.ri .rd{line-height:1.35}
+.res mark{background:light-dark(rgba(245,124,0,.18),rgba(245,124,0,.28));color:inherit;text-decoration:underline 2px var(--o1);text-underline-offset:2px;border-radius:2px;padding:0 1px}
+.q2w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;max-height:0;overflow:hidden;opacity:0;margin-top:0;transition:max-height .2s,opacity .2s,margin .2s}
+.qbox.abierta .q2w{max-height:70px;opacity:1;margin-top:8px}
+.q2l{font-size:13px;font-weight:700;color:var(--gT);white-space:nowrap}
+#q2{border-color:var(--g4)}#q2:focus{border-color:var(--g3);box-shadow:0 0 0 3px rgba(107,127,82,.25)}
+.res mark.m2,.gcard mark.m2{background:light-dark(rgba(107,127,82,.2),rgba(165,182,138,.25));text-decoration-color:var(--g3)}
+.qg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:8px 2px 0;cursor:pointer}.qg input{width:18px;height:18px;accent-color:var(--o1)}
+.res .g{font-size:12px;color:var(--mute);font-style:italic;margin:10px 0 0;padding:6px 2px 2px;border-top:1px dashed var(--line)}
+.ch{position:sticky;top:0;z-index:1;margin:0;padding:8px;font:700 13px Barlow,sans-serif;background:var(--g1);color:#fff;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plus{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--o1);background:var(--acc2);color:var(--accT);font-weight:700;font-size:22px;cursor:pointer}
+.fbar{display:flex;gap:8px;align-items:center;margin-top:8px}.fbar .lbl{width:70px;flex:none}
+
+/* resumen */
+.hero{background:var(--g1);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;background-image:repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.05) 39px 40px),repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.05) 39px 40px)}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kp div{background:rgba(255,255,255,.07);border-radius:10px;padding:8px}
+.kp b{display:block;font:700 26px "Barlow Semi Condensed",sans-serif;color:var(--o2)}
+.kp span{font-size:13px;color:#c9d1d6;line-height:1.2;display:block}
+@media(max-width:420px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.htot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 0}.htot span{color:var(--g5)}.htot b{font:700 30px "Barlow Semi Condensed",sans-serif;color:var(--o2)}
+.pzb{height:10px;background:var(--field);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:-4px 0 10px}
+.pzb i{display:block;height:100%;background:linear-gradient(90deg,var(--g3),var(--g4))}
+.rt{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:8px}
+.rt td{padding:8px 2px;border-top:1px solid var(--line);vertical-align:top}
+.rt small{display:block;font-size:12.5px;color:var(--mute)}
+.rt .n{text-align:right;white-space:nowrap;font-weight:600}.rt .pc{color:var(--mute);width:3.5em}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.rt.tot td{font-size:17px}.rt .gt td{border-top:2px solid var(--g1);font:700 24px "Barlow Semi Condensed",sans-serif;color:var(--accT)}
+.letra{font-size:13px;font-weight:600;color:var(--mute);margin:6px 0 0}
+
+/* datos */
+.ob{border-left:4px solid var(--o1)}
+.obw{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px}
+@media(max-width:520px){.obw{grid-template-columns:minmax(0,1fr)}}
+.por{border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(135deg,#475A2E,#2E3A1F);color:var(--g5);display:grid;place-items:center;font-size:13px;font-weight:600;text-align:center}
+@media(max-width:520px){.por{aspect-ratio:16/9}.por.vac{display:none}}
+.por img{width:100%;height:100%;object-fit:cover;display:block}
+.obh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.obh h2{font-size:24px;margin:0;flex:1 1 auto}
+.est{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--g4);color:var(--g1)}
+.est i{width:7px;height:7px;border-radius:50%;background:var(--g1)}
+.est.e1{background:var(--o4);color:#5a2c00}.est.e1 i{background:var(--o1)}.est.e2{background:#D9D9D9;color:#2B2B2B}.est.e2 i{background:#6D6D6D}
+.ubi{color:var(--mute);font-size:14px;margin:6px 0 10px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;margin:0}
+.dl dt{font-size:12.5px;color:var(--mute)}.dl dd{margin:0;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.resp{border-left:4px solid var(--g3)}.resp.warn{border-left-color:var(--o1)}.rec{color:var(--accT)}
+.resp h2{font-size:20px;margin-bottom:6px}.resp .sub{font-size:14px;color:var(--mute)}
+
+/* vista PDF: hoja como en la bitácora */
+.paper{background:#fff;color:#111;font:11px/1.35 Arial,Helvetica,sans-serif;padding:20px;border-radius:10px;box-shadow:var(--shadow2);overflow-x:auto}
+.paper .hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #F57C00;padding-bottom:4px;margin-bottom:10px}
+.paper .hd b{font-size:16px;color:#2E3A1F}.paper .hd span{color:#555}
+.paper table{border-collapse:collapse;width:100%}
+.paper td,.paper th{border:1px solid #cfcfcf;padding:3px 5px;vertical-align:top}
+.paper .cd{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:12px}.paper .cd.cf{grid-template-columns:minmax(0,1fr) 150px}
+.paper .cd img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid #ccc}
+.paper .cdt .lb{font-size:9px;font-weight:700;color:#555;width:90px}.paper .cdt .on{font-weight:700;font-size:13px;color:#B45800}.paper .cdt .es{text-align:center;font-weight:700}
+.paper .pt2{margin-bottom:10px;min-width:560px}
+.paper .pt2 .eh{background:#2E3A1F;color:#fff;text-align:left;font-size:12px}.paper .pt2 .eh small{display:block;font-weight:400;font-size:10px;color:#D6E0C6}
+.paper .pt2 th{background:#475A2E;color:#fff;text-align:left;font-size:10px}
+.paper .n{text-align:right;white-space:nowrap}.paper .c{text-align:center}.paper .k{color:#475A2E;font-size:11px;font-family:Arial,sans-serif}
+.paper .pr td{background:#FDEBD6;font-weight:700;color:#5a2c00}.paper .st td{text-align:right;font-weight:700}.paper .st td:first-child{color:#475A2E}
+.paper .te td{background:#E8EEDD;font-weight:700;text-align:right}
+.paper .gtag{display:inline-block;background:#F57C00;color:#fff;font-weight:700;font-size:9px;border-radius:3px;padding:0 3px}
+.paper .rs{width:260px;margin:4px 0 0 auto}.paper .rs th{background:#2E3A1F;color:#fff;text-align:left}.paper .rs .gt td{font-weight:700;font-size:13px;color:#B45800}
+.paper .lt{font-weight:700;margin:8px 0}
+.paper .fir{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:40px 10px 10px;text-align:center}
+.paper .fir i{display:block;border-top:1px solid #555;margin-bottom:3px}.paper .fir b{display:block;font-weight:400}.paper .fir span{color:#666}
+.paper .ga{margin:18px 0 8px;padding-top:8px;border-top:2px solid #F57C00;font-size:13px;color:#2E3A1F}
+.paper .vacio{color:#777;text-align:center;padding:20px}
+.hojas{display:grid;gap:14px}
+#paper .paper+.paper{margin-top:14px}
+.paper .sec{display:inline-block;background:#2E3A1F;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;margin-bottom:6px}
+.paper .gdat td{font-size:10.5px}.paper .croq{margin-top:10px;border:1px solid #ccc;padding:6px}.paper .croq b{display:block;font-size:10px;margin-bottom:4px}.paper .croq img{max-width:100%;max-height:260px;display:block;margin:auto}
+.paper .plimg{width:100%;border:1px solid #ccc;display:block}
+.secs{display:grid;gap:8px}
+.secs label{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);font-weight:600;cursor:pointer}
+.secs label small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.secs input{width:22px;height:22px;accent-color:var(--o1);flex:none}
+.secs .num{width:28px;height:28px;border-radius:8px;background:var(--g1);color:#fff;display:grid;place-items:center;font:700 15px "Barlow Semi Condensed",sans-serif;flex:none}
+.gcard{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow);cursor:pointer}
+.gcard.si{border-left-color:var(--o1)}
+.gcard .top2{display:flex;align-items:center;gap:8px}.gcard .bd{margin-left:auto;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--field);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.gcard.si .bd{background:var(--acc2);border-color:var(--o4);color:var(--accT)}
+.gcard .q{font-size:14px;margin-top:4px;color:var(--mute)}.gcard .q b{color:var(--ink)}
+.gcard mark{background:light-dark(rgba(245,124,0,.18),rgba(245,124,0,.28));color:inherit;text-decoration:underline 2px var(--o1)}
+.eh2{font:700 20px "Barlow Semi Condensed",sans-serif;margin:16px 2px 6px;color:var(--gT)}
+.plc{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:420px){.plc{grid-template-columns:96px minmax(0,1fr)}}
+.plc .th{aspect-ratio:4/3;background:#fff;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in;padding:0}
+.plc .th img{width:100%;height:100%;object-fit:contain;display:block}
+.plc .in{min-height:40px;padding:6px 10px;margin-bottom:6px}
+.visor{background:#fff;border-radius:10px;overflow:auto;max-height:70vh;border:1px solid var(--line)}
+.visor img{display:block;width:100%;transform-origin:0 0}
+.vbar{position:sticky;top:76px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px;box-shadow:var(--shadow2)}
+.vbar .acts{margin:0}
+
+/* diálogos como hoja inferior */
+.ov{position:fixed;inset:0;z-index:15;background:rgba(27,31,34,.6);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.ov.on{display:flex}
+.dlg{background:var(--card);width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;border-top:4px solid var(--g1);padding:24px 16px calc(18px + env(safe-area-inset-bottom));position:relative}
+.dlg::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:4px;border-radius:2px;background:var(--line)}
+.dlg h2{font-size:24px;margin-bottom:10px}
+.dlg label{display:block;font-size:13px;color:var(--mute);margin-top:10px;font-weight:600}
+.dlg input:not([type=checkbox]),.dlg select,.dlg textarea{width:100%;min-height:44px;border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:9px 12px;font-size:16px;color:var(--ink)}
+.dlg .f{margin-top:0}
+.dlg .acts button,.dlg .acts label{min-height:44px}
+.dlg button:not(.btn):not(.x):not(.pt){min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.dlg button.pri{background:var(--o1);border-color:var(--o1);color:#fff}
+.dlg .parts{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.hs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.big{font:700 28px "Barlow Semi Condensed",sans-serif;color:var(--accT)}
+.sub{color:var(--mute);font-size:14px}
+.gh{display:flex;gap:8px;align-items:center}
+.ds2{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.fm{background:var(--acc2);border-radius:10px;padding:8px 10px;font-size:14px;margin:6px 0 10px}
+.gr{border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--field)}
+.grh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.grh b{flex:1}.gp{font:700 18px "Barlow Semi Condensed",sans-serif;color:var(--accT)}
+.gn{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.gr .in{background:var(--card)}
+.gsum{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 0;padding-top:10px;border-top:2px solid var(--g1)}
+.gsum b{font:700 28px "Barlow Semi Condensed",sans-serif;color:var(--accT)}
+
+/* navegación inferior */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#2E3A1F;border-top:1px solid #475A2E;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:6px max(2vw,6px) calc(6px + env(safe-area-inset-bottom))}
+.nav button{border:0;background:transparent;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:0 2px;font-weight:600;color:var(--g5);border-radius:12px;line-height:1.1;text-align:center}
+.nav button.on{background:var(--o1);color:#fff}
+@media(max-width:420px){.brand{font-size:19px}.tt b{font-size:19px}}
+@media(max-width:400px){.nav button{font-size:10.5px}}
+@media(min-width:900px){.nav{left:50%;transform:translateX(-50%);width:min(820px,100%);border-radius:16px 16px 0 0}}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#2E3A1F;border-left:4px solid var(--o1);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast.on{opacity:1}
+.aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 20px));z-index:40;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--g3);border-radius:14px;padding:12px 14px;box-shadow:0 12px 36px rgba(0,0,0,.3)}
+.aviso p{margin:4px 0;font-size:14px}.aviso .nm{font-weight:600;overflow-wrap:anywhere}
+.aviso .acts button,.aviso .acts a{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.aviso .wa,.aviso a.wa{background:#4CAF50!important;border-color:#4CAF50!important;color:#fff!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+  <div class="brand"><b></b><div>Presupuesto de obra<small><span id="bObra"></span> · <span class="sv" id="sv">Abriendo…</span></small></div></div>
+  <div class="tt"><span>Total con IVA</span><b id="bTot">$0.00</b></div>
+</div></header>
+
+<main>
+<!-- PRESUPUESTO -->
+<section id="t-pres">
+  <div class="bar" id="etapas" aria-label="Etapas"></div>
+  <div class="parts" id="parts" aria-label="Partidas"></div>
+  <div class="pmain">
+    <div>
+      <div class="etot"><h2 id="ttl">Etapa 1</h2><b id="ttlsub"></b></div>
+      <div id="items"></div>
+      <div class="acts"><button class="btn sm" id="bConcepto">Concepto fuera de tabulador</button><button class="btn sm" id="bMuros">Vincular cuantificación de muros</button><button class="btn sm" id="bUndo">Deshacer</button></div>
+    </div>
+    <aside class="card tabp">
+      <h2>Tabulador de precios unitarios</h2>
+      <p class="tag" id="tabinfo">Cargando tabulador…</p>
+      <div class="qbox" id="qbox"><input class="in" id="q" type="search" placeholder="Buscar por clave o descripción" aria-label="Buscar en el tabulador" autocomplete="off">
+      <div class="q2w" id="q2w"><span class="q2l">y además</span><input class="in" id="q2" type="search" placeholder="Segunda palabra (ej. «para», «3/8»)" aria-label="Segunda palabra de búsqueda" autocomplete="off"></div></div>
+      <label class="qg"><input type="checkbox" id="qg"> Buscar también en los encabezados de grupo</label>
+      <div class="fbar"><span class="lbl">Capítulo</span><select class="in" id="cap" aria-label="Filtrar por capítulo"><option value="">Todos</option></select></div>
+      <div class="fbar"><span class="lbl">Agregar a</span><select class="in" id="dest" aria-label="Partida destino"></select></div>
+      <p class="cnt" id="cnt"></p>
+      <div class="res" id="res"></div>
+      <div class="acts"><label class="btn sm">Cargar otro tabulador Excel<input id="fTab" type="file" accept=".xlsx,.xls,.csv" hidden></label><button class="btn sm" id="bOficial" hidden>Volver al tabulador CDMX</button></div>
+    </aside>
+  </div>
+</section>
+
+<!-- RESUMEN -->
+<section id="t-res" class="tab1" hidden></section>
+
+<!-- DATOS -->
+<section id="t-dat" class="tab1" hidden>
+  <div class="mh"><h1>Datos del proyecto</h1></div>
+  <section class="card ob" id="obraCard"></section>
+  <section class="card"><h2>Editar datos</h2><div id="fDatos"></div>
+    <div class="acts"><label class="btn dk">Importar desde bitácora<input type="file" id="fBit" accept=".json,.txt,application/json,text/plain" hidden></label></div>
+    <p class="note">Elige el archivo de respaldo (.json) que se descarga en la bitácora con «Respaldar esta obra».</p></section>
+  <section class="card resp" id="resp"></section>
+  <section class="card"><h2>Presupuesto nuevo</h2><p class="note">Empieza otro presupuesto desde cero. Respáldalo antes si quieres conservar el actual.</p><button class="btn" id="bNuevo">Nuevo presupuesto</button></section>
+</section>
+
+<!-- GENERADORES -->
+<section id="t-gen" class="tab1" hidden></section>
+
+<!-- PLANOS -->
+<section id="t-pla" class="tab1" hidden>
+  <div class="mh"><h1>Biblioteca de planos</h1></div>
+  <section class="card"><h2>Cargar planos</h2>
+    <p class="note" style="margin-top:-6px">Sube imágenes (JPG o PNG) o un PDF: cada hoja del PDF se guarda como un plano. También llegan los planos de la bitácora al importarla en Datos.</p>
+    <label class="f"><span>Categoría para lo que cargues</span><select class="in" id="plCat"></select></label>
+    <div class="acts"><label class="btn pri">Cargar plano o PDF<input type="file" id="fPlano" accept="image/*,application/pdf,.pdf" multiple hidden></label></div>
+    <p class="note" id="plMsg" hidden></p></section>
+  <div id="plList"></div>
+</section>
+
+<!-- VISTA Y PDF -->
+<section id="t-pdf" class="tab1" hidden>
+  <div class="mh"><h1>Libro PDF</h1></div>
+  <section class="card"><h2>¿Qué incluye el libro?</h2>
+    <p class="note" style="margin-top:-6px">Se imprime en este orden, cada sección empieza en hoja nueva.</p>
+    <div class="secs" id="secs"></div></section>
+  <div class="vbar"><div class="acts"><button class="btn pri" id="bPdf">Descargar PDF</button><button class="btn wa" id="bPdfWa">Enviar por WhatsApp</button><button class="btn" id="bXlsx">Excel</button><button class="btn" id="bCopy">Copiar</button></div></div>
+  <div id="paper"></div>
+</section>
+</main>
+
+<nav class="nav" aria-label="Secciones">
+  <button data-t="pres" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Presupuesto</button>
+  <button data-t="gen"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11M13 13h4M13 16h4"/></svg>Generadores</button>
+  <button data-t="pla"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Planos</button>
+  <button data-t="res"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen</button>
+  <button data-t="dat"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg>Datos</button>
+  <button data-t="pdf"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Libro PDF</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/jspdf.plugin.autotable.min.js"></script>
+<script>
+// Si las librerías locales no están (vista previa en línea), se cargan de cdnjs.
+window.XLSX||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');
+window.jspdf||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"><\/script>');
+</script>
+<script src="../comun/obrapp.js" onerror="window.OBRAPP=null"></script>
+<script>
+{
+const PID=window.OBRAPP?OBRAPP.PID:null; // proyecto abierto desde el menú de obrapp
+const KEY='obrapp-ppto-v2'+(PID?':'+PID:'');
+const TAB_URL='data/tabulador-cdmx-2026-10.json';
+const PDEF=[
+ ['pre','Preliminares','Pr','#8a6d3b'],['cim','Cimentación','Ci','#6b4f3a'],['est','Estructura','Es','#5b5f66'],
+ ['alb','Albañilerías','Al','#b5562f'],['can','Cancelerías','Ca','#3f6e8c'],['car','Carpinterías','Cp','#8c5a2b'],
+ ['aca','Acabados','Ac','#a33f6a'],['imp','Impermeabilización','Im','#2f6b4f'],['ins','Instalaciones','In','#0d7680'],
+ ['hid','Hidráulica','Hi','#1f6fb2'],['ele','Eléctrica','El','#c08a00'],['san','Sanitaria','Sa','#6c5b2a'],
+ ['gas','Gas','Ga','#c2410c'],['voz','Voz y datos','Vd','#5b3fa0']
+].map(([id,n,ab,c])=>({id,n,ab,c,inst:['hid','ele','san','gas','voz'].includes(id)}));
+
+const uid=()=>Math.random().toString(36).slice(2,9);
+const DATOS0=()=>({nombre:'Nueva obra',ubic:'',contrato:'',cliente:'',contratista:'',supervisor:'',residente:'',inicio:'',fin:'',estado:'En proceso',desc:'',portada:''});
+const fresh=()=>({datos:DATOS0(),planos:[],libro:{pres:true,cat:true,gen:true,pla:true},partidas:PDEF.map(p=>({...p})),
+  etapas:[{id:'e1',n:'Etapa 1',parts:['pre','cim','est']},{id:'e2',n:'Etapa 2',parts:['alb','can','car','aca','imp','ins','hid','ele','san','gas','voz']}],
+  eSel:'e1',pSel:'all',items:[],tabCustom:null,tabNombre:null});
+
+// Tabulador: el oficial se carga del archivo JSON; uno propio (Excel) se guarda en el navegador.
+let OFI={nombre:'',capitulos:{},tab:[]};
+let S,hist=[];
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.etapas)S=fresh();
+if(!S.planos)S.planos=[];
+if(PID){const pr=OBRAPP.proyecto();if(pr){S.datos={...DATOS0(),...(S.datos||{}),...pr.datos}}}
+if(!S.libro)S.libro={pres:true,cat:true,gen:true,pla:true};
+if(!S.datos){S.datos={...DATOS0(),nombre:S.obra||'Nueva obra'};delete S.obra}
+const TAB=()=>S.tabCustom||OFI.tab;
+const ser=()=>JSON.stringify(S,(k,v)=>k==='_s'?undefined:v);
+let ULTG=localStorage.getItem(KEY)===ser()?ser():null; // último estado guardado: solo se guarda (y se marca para sincronizar) si algo cambió
+const save=()=>{const t=ser();if(t===ULTG)return;ULTG=t;if(PID){OBRAPP.actualizarDatos(PID,S.datos);OBRAPP.tocar&&OBRAPP.tocar(PID)}try{localStorage.setItem(KEY,t)}catch(e){alertBox('No se pudo guardar en este navegador (espacio lleno).')}};
+const snap=()=>{hist.push(ser());if(hist.length>40)hist.shift()};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const mx=n=>'$'+(+n||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const P=id=>S.partidas.find(p=>p.id===id)||{n:'(sin partida)',ab:'?',c:'#888'};
+const E=()=>S.etapas.find(e=>e.id===S.eSel)||S.etapas[0];
+const imp=it=>(+it.cant||0)*(+it.pu||0);
+
+async function cargarOficial(){
+  try{
+    const r=await fetch(TAB_URL);const j=await r.json();
+    OFI={nombre:j.nombre,indirecto:j.indirecto,capitulos:j.capitulos,
+      tab:j.conceptos.map(([clave,cap,gi,desc,unidad,pu])=>({clave,cap,grupo:j.grupos[gi]||'',desc,unidad,pu}))};
+    OFI.tab.forEach(t=>t._s=norm(t.clave+' '+t.desc+' '+t.grupo));
+  }catch(e){OFI.err=true}
+  llenarCapitulos();render();
+}
+function llenarCapitulos(){
+  const caps=S.tabCustom?{}:OFI.capitulos;
+  $('cap').innerHTML='<option value="">Todos</option>'+Object.entries(caps).map(([k,v])=>`<option value="${esc(k)}">${esc(k)} · ${esc(v.length>48?v.slice(0,46)+'…':v)}</option>`).join('');
+  $('cap').disabled=!Object.keys(caps).length;
+  search();
+}
+
+// Sube o baja un concepto dentro de su partida (y etapa); el orden se respeta en el PDF y el Excel.
+function moverConcepto(id,dir){
+  const it=S.items.find(i=>i.id===id);if(!it)return;
+  const grupo=S.items.filter(i=>i.e===it.e&&i.p===it.p),k=grupo.indexOf(it),otro=grupo[k+dir];if(!otro)return;
+  snap();const a=S.items.indexOf(it),b=S.items.indexOf(otro);[S.items[a],S.items[b]]=[S.items[b],S.items[a]];render();
+  const btn=document.querySelector(`[data-mv="${dir}"][data-mid="${id}"]`)||document.querySelector(`[data-mid="${id}"]:not([disabled])`);
+  if(btn){btn.focus({preventScroll:true});btn.closest('.ic').scrollIntoView({block:'nearest',behavior:'smooth'})}
+}
+let tokenBusqueda=0,tDeb;
+// Resalta (subraya) en el texto las palabras buscadas, aunque estén escritas con o sin acento.
+// w: palabras de la primera barra (naranja); w2: de la segunda barra (verde).
+function marcar(txt,w,w2=[]){
+  txt=String(txt??'');if(!w.length&&!w2.length)return esc(txt);
+  let n='';const pos=[];
+  for(let i=0;i<txt.length;i++){const c=norm(txt[i]);for(let j=0;j<c.length;j++){n+=c[j];pos.push(i)}}
+  const on=new Array(txt.length).fill(0);
+  const pinta=(lst,v)=>lst.forEach(x=>{let k=n.indexOf(x);while(k>=0){for(let j=k;j<k+x.length;j++)if(!on[pos[j]])on[pos[j]]=v;k=n.indexOf(x,k+1)}});
+  pinta(w,1);pinta(w2,2);
+  let out='',a=0;
+  for(let i=0;i<txt.length;i++){if(on[i]!==a){if(a)out+='</mark>';if(on[i])out+=on[i]===2?'<mark class="m2">':'<mark>';a=on[i]}out+=esc(txt[i])}
+  return a?out+'</mark>':out;
+}
+const palabras=v=>norm(String(v||'').trim()).split(/\s+/).filter(Boolean);
+// La segunda barra aparece al usar la primera y se oculta cuando ya no se está buscando.
+function abrirQ2(){$('qbox').classList.add('abierta')}
+function cerrarQ2(limpiar){if(limpiar&&$('q2').value){$('q2').value='';search()}if(!$('q2').value)$('qbox').classList.remove('abierta')}
+function search(){
+  const w1=palabras($('q').value),w2=palabras($('q2').value),w=w1.concat(w2);
+  const cap=$('cap').value;
+  // Solo conceptos cuya clave o descripción contiene TODAS las palabras buscadas (sin importar acentos).
+  // Con la casilla «también en encabezados» se busca además en el texto del grupo.
+  const enG=$('qg').checked;
+  const all=TAB().filter(t=>(!cap||t.cap===cap)&&(!w.length||w.every(x=>(t._d||(t._d=norm(t.clave+' '+t.desc))).includes(x)||(enG&&(t._g||(t._g=norm(t.grupo||''))).includes(x)))));
+  $('cnt').textContent=`${all.length.toLocaleString('es-MX')} ${all.length===1?'concepto':'conceptos'}`;
+  const box=$('res');box.scrollTop=0;
+  if(!all.length){box.innerHTML='<p class="empty">Sin resultados.</p>';return}
+  box.innerHTML='';
+  const caps=S.tabCustom?{}:OFI.capitulos;
+  const tok=++tokenBusqueda;let i=0,capAnt=null,grpAnt=null,sec=null;
+  // Se dibujan todos los conceptos, por tandas, para que la pantalla no se congele.
+  // Cada capítulo va en su propio bloque para que su título se quede arriba mientras lo recorres.
+  const tanda=()=>{
+    if(tok!==tokenBusqueda)return;
+    let h='';const fin=Math.min(i+400,all.length);
+    const vaciar=()=>{if(h){(sec||box).insertAdjacentHTML('beforeend',h);h=''}};
+    for(;i<fin;i++){const t=all[i];
+      if(t.cap!==capAnt||!sec){vaciar();capAnt=t.cap;grpAnt=null;sec=document.createElement('section');
+        if(t.cap){const n=caps[t.cap]||'';sec.innerHTML=`<h3 class="ch" title="${esc(n)}">${esc(t.cap)} · ${esc(n.replace(/,? ?Norma de Construcci.*$/,''))}</h3>`}
+        box.appendChild(sec)}
+      if(t.grupo&&t.grupo!==grpAnt){grpAnt=t.grupo;h+=`<p class="g">${marcar(t.grupo,w1,w2)}</p>`}
+      h+=`<div class="ri"><div><p class="rk">${marcar(t.clave,w1,w2)}</p><p class="rd">${marcar(t.desc,w1,w2)}</p><p class="m">${esc(t.unidad)} · ${mx(t.pu)}</p></div><button class="plus" data-add="${esc(t.clave)}" aria-label="Agregar ${esc(t.clave)}">+</button></div>`}
+    vaciar();
+    if(i<all.length)(window.requestIdleCallback||setTimeout)(tanda);
+  };
+  tanda();
+}
+
+// --- diálogos ---
+const dlg=h=>{$('dlg').innerHTML=h;$('ov').classList.add('on');const f=$('dlg').querySelector('input,select,textarea');f&&f.focus()};
+const close=()=>$('ov').classList.remove('on');
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.dataset.close!==undefined)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+function alertBox(m){dlg(`<p>${esc(m)}</p><div class="acts"><button class="pri" data-close>Entendido</button></div>`)}
+
+function dlgPartida(){
+  dlg(`<h2>Nueva partida</h2><label>Nombre<input id="pn" placeholder="Ej. Herrería, Obra exterior, Jardinería"></label>
+  <label>Abreviatura (2 letras)<input id="pa" maxlength="3" placeholder="He"></label>
+  <label><input type="checkbox" id="pe" checked style="width:auto;min-height:0"> Incluir en la etapa actual</label>
+  <div class="acts"><button class="pri" id="pok">Crear</button><button data-close>Cancelar</button></div>`);
+  $('pok').onclick=()=>{const n=$('pn').value.trim();if(!n)return;snap();
+    const id='p'+uid(),pal=['#7c3aed','#0f766e','#b45309','#be123c','#4d7c0f','#1d4ed8'];
+    S.partidas.push({id,n,ab:($('pa').value.trim()||n.slice(0,2)),c:pal[S.partidas.length%pal.length]});
+    if($('pe').checked)E().parts.push(id);S.pSel=id;close();render()};
+}
+function dlgEtapa(nueva){
+  const e=nueva?{n:'Etapa '+(S.etapas.length+1),parts:[]}:E();
+  dlg(`<h2>${nueva?'Nueva etapa':'Editar etapa'}</h2><label>Nombre<input id="en" value="${esc(e.n)}"></label>
+  <label>Partidas que incluye</label><div class="parts">${S.partidas.map(p=>`<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-size:13px"><input type="checkbox" value="${p.id}" ${e.parts.includes(p.id)?'checked':''} style="width:auto;min-height:0">${esc(p.n)}</label>`).join('')}</div>
+  <div class="acts"><button class="pri" id="eok">Guardar</button>${!nueva&&S.etapas.length>1?'<button id="edel">Eliminar etapa</button>':''}<button data-close>Cancelar</button></div>`);
+  $('eok').onclick=()=>{snap();const parts=[...$('dlg').querySelectorAll('.parts input:checked')].map(c=>c.value);
+    if(nueva){const id='e'+uid();S.etapas.push({id,n:$('en').value||e.n,parts});S.eSel=id}else{e.n=$('en').value||e.n;e.parts=parts}
+    close();render()};
+  const d=$('edel');d&&(d.onclick=()=>{snap();S.items=S.items.filter(i=>i.e!==e.id);S.etapas=S.etapas.filter(x=>x!==e);S.eSel=S.etapas[0].id;close();render()});
+}
+function dlgConcepto(){
+  dlg(`<h2>Concepto fuera de tabulador</h2><p class="sub">Para conceptos que no vienen en el tabulador (se marcan como extraordinarios).</p>
+  <label>Clave<input id="cc" value="EXT-${String(S.items.filter(i=>i.ext).length+1).padStart(3,'0')}"></label>
+  <label>Descripción<textarea id="cd" rows="3"></textarea></label>
+  <div class="hs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label>Unidad<input id="cu" value="m2"></label><label>Cantidad<input id="cq" type="number" step="any" value="1"></label><label>P.U.<input id="cp" type="number" step="any" value="0"></label></div>
+  <div class="acts"><button class="pri" id="cok">Agregar</button><button data-close>Cancelar</button></div>`);
+  $('cok').onclick=()=>{if(!$('cd').value.trim())return;snap();S.items.push({id:uid(),e:E().id,p:$('dest').value,clave:$('cc').value,desc:$('cd').value,unidad:$('cu').value,cant:+$('cq').value,pu:+$('cp').value,ext:1,nota:'Extraordinario: fuera de tabulador'});close();render()};
+}
+function dlgNuevo(){
+  dlg(`<h2>Nuevo presupuesto</h2><p>Se borran las etapas, partidas nuevas y conceptos del presupuesto actual. Descarga el Excel o el PDF antes si lo quieres conservar.</p>
+  <label style="color:var(--ink)"><input type="checkbox" id="nkeep" checked style="width:auto;min-height:0"> Conservar los datos de la obra y sus planos</label>
+  <div class="acts"><button class="pri" id="nok">Empezar de cero</button><button data-close>Cancelar</button></div>`);
+  $('nok').onclick=()=>{snap();const tc=S.tabCustom,tn=S.tabNombre,dat=S.datos,pl=S.planos;S=fresh();DVER++;S.tabCustom=tc;S.tabNombre=tn;if($('nkeep').checked){S.datos=dat;S.planos=pl}close();render()};
+}
+
+// --- vincular cuantificación de muros ---
+const ALT={PB:3.00,N1:2.70,N2:2.70,AZ:1.20};
+function parseMuros(txt){
+  return txt.split(/\r?\n/).map(l=>l.split(/\t|;|,(?=\s*[\d.])/).map(s=>s.trim())).filter(c=>c.length>=3&&!isNaN(parseFloat(c[2])))
+    .map(c=>({eje:c[0],niv:c[1].toUpperCase().replace(/\s/g,''),lon:parseFloat(c[2]),alt:c[3]?parseFloat(c[3]):null}));
+}
+function dlgMuros(){
+  const cands=S.items.filter(i=>i.e===E().id&&/m2/i.test(i.unidad));
+  if(!cands.length){alertBox('Primero agrega al presupuesto el concepto de muro (en m2) desde el tabulador; luego vincula aquí su cuantificación.');return}
+  dlg(`<h2>Vincular cuantificación de muros</h2>
+  <p class="sub">Pega desde Excel las columnas <b>Eje · Nivel · Longitud (m)</b> y, si quieres, una 4ª con altura propia. Nivel: PB, N1, N2 o AZ (pretil). Mochetas se capturan como tramo.</p>
+  <label>Alturas por nivel (m)</label><div class="hs">${Object.keys(ALT).map(k=>`<label style="margin:0">${k}<input data-alt="${k}" type="number" step="0.01" value="${ALT[k].toFixed(2)}"></label>`).join('')}</div>
+  <label>Tramos (pegar aquí o cargar Excel)<textarea id="mt" rows="7" placeholder="A 1-4	PB	8.35&#10;B 1-4	PB	8.35&#10;1 A-C	N1	6.20"></textarea></label>
+  <label style="display:inline-block;cursor:pointer;color:var(--teal);font-weight:600">Cargar Excel de cuantificación<input id="fMur" type="file" accept=".xlsx,.xls,.csv" hidden></label>
+  <label>Descontar vanos (m2)<input id="mv" type="number" step="any" value="0"></label>
+  <p>Total: <span class="big" id="mtot">0.00 m2</span> <span class="sub" id="mdet"></span></p>
+  <label>Aplicar al concepto</label><select id="mdest">
+   ${cands.map(i=>`<option value="${i.id}">${esc(i.clave)} · ${esc(i.desc.slice(0,60))}</option>`).join('')}
+  </select>
+  <div class="acts"><button class="pri" id="mok">Aplicar cantidad</button><button data-close>Cancelar</button></div>`);
+  const calc=()=>{document.querySelectorAll('[data-alt]').forEach(i=>ALT[i.dataset.alt]=+i.value||0);
+    const rows=parseMuros($('mt').value);let t=0;const by={};
+    rows.forEach(r=>{const h=r.alt??ALT[r.niv]??0,a=r.lon*h;t+=a;by[r.niv]=(by[r.niv]||0)+a});
+    t-=+$('mv').value||0;$('mtot').textContent=t.toFixed(2)+' m2';
+    $('mdet').textContent=rows.length+' tramos · '+Object.entries(by).map(([k,v])=>k+' '+v.toFixed(2)).join(' · ');return{t,n:rows.length}};
+  $('dlg').addEventListener('input',calc);
+  $('fMur').onchange=async ev=>{const rows=await readSheet(ev.target.files[0]);$('mt').value=rows.map(r=>r.join('\t')).join('\n');calc()};
+  $('mok').onclick=()=>{const {t,n}=calc();if(!n)return;snap();
+    const it=S.items.find(i=>i.id===$('mdest').value);it.cant=+t.toFixed(2);it.nota=`Vinculado a cuantificación de muros: ${n} tramos`;
+    close();render()};
+}
+
+// --- Excel ---
+async function readSheet(file,pref){
+  if(!file)return[];
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+  const name=(pref&&wb.SheetNames.find(n=>pref.test(n)))||wb.SheetNames[0];
+  return XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:true}).filter(r=>r.some(c=>String(c).trim()!==''));
+}
+$('fTab').onchange=async ev=>{
+  const f=ev.target.files[0];const rows=await readSheet(f,/^conceptos$/i);ev.target.value='';if(!rows.length)return;
+  const hi=rows.findIndex(r=>r.some(c=>/clave|c[oó]digo/i.test(c))&&r.some(c=>/descrip|concepto/i.test(c)));
+  const H=hi>=0?rows[hi].map(c=>String(c).toLowerCase()):[];
+  const col=(re,d)=>{const i=H.findIndex(c=>re.test(c));return i>=0?i:d};
+  const cK=col(/^clave|c[oó]digo/,0),cD=col(/^concepto|descrip/,1),cU=col(/unidad|^u$/,2),cP=col(/precio|^p\.?\s?u|importe/,3),cG=col(/grupo|encabezado/,-1),cC=col(/^cap[ií]tulo$/,-1);
+  const tab=rows.slice(hi+1).map(r=>({clave:String(r[cK]).trim(),desc:String(r[cD]).trim(),unidad:String(r[cU]).trim(),
+      pu:parseFloat(String(r[cP]).replace(/[$,\s]/g,'')),grupo:cG>=0?String(r[cG]).trim():'',cap:cC>=0?String(r[cC]).trim():''}))
+    .filter(t=>t.clave&&t.desc&&!isNaN(t.pu));
+  if(!tab.length){alertBox('No encontré conceptos. El Excel necesita columnas de Clave, Descripción, Unidad y Precio.');return}
+  snap();S.tabCustom=tab;S.tabNombre=f.name;llenarCapitulos();render();
+  alertBox(`Tabulador cargado: ${tab.length} conceptos de ${f.name}.`);
+};
+function descargarExcel(){
+  const L=[...filasDatos(),['Tabulador',S.tabCustom?S.tabNombre:OFI.nombre],[],['Etapa','Partida','Clave','Concepto','Unidad','Cantidad','P.U.','Importe']];
+  let r=L.length;const first=r+1;
+  S.etapas.forEach(e=>S.partidas.forEach(p=>S.items.filter(i=>i.e===e.id&&i.p===p.id).forEach(i=>{r++;L.push([e.n,p.n,i.clave,i.desc,i.unidad,+i.cant||0,+i.pu||0,{f:`F${r}*G${r}`}])})));
+  const last=r;
+  L.push([],['','','','','','','Subtotal',{f:last>=first?`SUM(H${first}:H${last})`:'0'}],['','','','','','','IVA 16%',{f:`H${last+2}*0.16`}],['','','','','','','Total',{f:`H${last+2}+H${last+3}`}]);
+  const ws=XLSX.utils.aoa_to_sheet(L);
+  ws['!cols']=[{wch:12},{wch:18},{wch:11},{wch:70},{wch:8},{wch:11},{wch:12},{wch:14}];
+  for(let k=first;k<=last+4;k++)['F','G','H'].forEach(c=>{const x=ws[c+k];if(x&&(x.t==='n'||x.f))x.z='#,##0.00'});
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Presupuesto');
+  const G=[['NÚMEROS GENERADORES'],['Obra',S.datos.nombre],[]];
+  S.items.filter(i=>i.gen&&i.gen.rows&&i.gen.rows.length).forEach(i=>{const k=uk(i.unidad),u=UG[k];
+    G.push([i.clave,i.desc],['Unidad',i.unidad,'Fórmula',u.t],['Eje','Tramo',...u.f,'Parcial']);
+    i.gen.rows.forEach(r=>G.push([r.eje,r.tramo,...numv(r),+parcial(k,r).toFixed(4)]));
+    G.push(['','Total',...u.f.map(()=>''),+totalGen(k,i.gen.rows).toFixed(4)],[])});
+  if(G.length>3){const wg=XLSX.utils.aoa_to_sheet(G);wg['!cols']=[{wch:14},{wch:40},{wch:12},{wch:12},{wch:12},{wch:12},{wch:12},{wch:14}];XLSX.utils.book_append_sheet(wb,wg,'Generadores')}
+  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  guardar({name:`Presupuesto ${nomArchivo(S.datos.nombre)} ${fechaArchivo()}.xlsx`,blob:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})},'Excel guardado');
+}
+
+// --- datos de la obra (mismo cuadro que la bitácora de obra) ---
+const ESTADOS=['En proceso','Suspendida','Terminada'];
+const CAMPOS=[['nombre','Nombre de la obra *'],['ubic','Ubicación / dirección'],['contrato','Número de contrato'],['cliente','Cliente o dependencia'],['contratista','Contratista'],['supervisor','Supervisor'],['residente','Residente de obra']];
+const fmtF=f=>f?f.split('-').reverse().join('/'):'';
+const DL=[['cliente','Cliente / dependencia'],['contratista','Contratista'],['supervisor','Supervisión'],['residente','Residencia']];
+const leerURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+// Reduce la foto para que quepa en el almacenamiento del navegador.
+function miniatura(src,max=640){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};im.onerror=()=>ok('');im.src=src})}
+// Lee el archivo de respaldo de la bitácora de obra y copia el cuadro de datos de una obra.
+async function importarBitacora(file){
+  let data;try{data=JSON.parse(await file.text())}catch(e){}
+  if(!data||data.app!=='bitacora-obra'||!Array.isArray(data.obras)||!data.obras.length){alertBox('Ese archivo no es un respaldo de la bitácora de obra. En la bitácora usa «Respaldar esta obra» o «Respaldar todo» y elige aquí el archivo .json.');return}
+  const aplicar=async o=>{snap();const d=DATOS0();Object.keys(d).forEach(k=>{if(k!=='portada'&&o[k]!=null)d[k]=String(o[k])});
+    d.nombre=d.nombre||'Obra sin nombre';
+    const img=o.portada&&data.img&&data.img[o.portada];d.portada=img?await miniatura(img):'';
+    S.datos=d;DVER++;
+    const pls=(data.planos||[]).filter(p=>p.obraId===o.id);let np=0;
+    for(const p of pls){const b=data.img&&data.img[p.id];if(!b)continue;
+      const r=await aplanar(b,(p.capas||[]).map(c=>({...c,src:data.img[c.id]})));if(!r)continue;
+      const id='pl'+uid();await guardarImg(id,r.url);S.planos.push({id,nombre:p.nombre||'Plano de bitácora',cat:'Otros',w:r.w,h:r.h,bit:p.id});np++}
+    close();render();alertBox(`Datos de «${d.nombre}» importados de la bitácora${np?` y ${np} plano${np===1?'':'s'} (con sus capas) a la biblioteca`:''}.`)};
+  if(data.obras.length===1)return aplicar(data.obras[0]);
+  dlg(`<h2>¿Qué obra quieres importar?</h2><p class="sub">El respaldo trae ${data.obras.length} obras.</p>
+   <div class="acts" style="flex-direction:column;align-items:stretch">${data.obras.map((o,i)=>`<button data-ob="${i}" style="text-align:left"><b>${esc(o.nombre||'Obra sin nombre')}</b><br><small class="sub">${esc([o.ubic,o.contrato&&'Contrato '+o.contrato].filter(Boolean).join(' · ')||'Sin ubicación')}</small></button>`).join('')}</div>
+   <div class="acts"><button data-close>Cancelar</button></div>`);
+  $('dlg').querySelectorAll('[data-ob]').forEach(b=>b.onclick=()=>aplicar(data.obras[+b.dataset.ob]));
+}
+document.addEventListener('change',ev=>{if(ev.target.id==='fBit'&&ev.target.files[0]){importarBitacora(ev.target.files[0]);ev.target.value=''}});
+function filasDatos(){const d=S.datos;return [['Obra',d.nombre],['Ubicación',d.ubic],['Contrato',d.contrato],['Cliente / dependencia',d.cliente],['Contratista',d.contratista],['Supervisión',d.supervisor],['Residencia',d.residente],['Inicio',fmtF(d.inicio)],['Término programado',fmtF(d.fin)],['Estado',d.estado]].filter(r=>r[1])}
+
+// --- PDF ---
+const lat=t=>String(t??'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[^\x00-\xFF]/g,'');
+const mxp=n=>'$'+(+n||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+function textoConcepto(i){
+  const d=lat(i.desc);if(!i.grupo||d.length>=90)return d;
+  const g=lat(i.grupo).replace(/,?\s*incluye:?[\s\S]*$/i,'').replace(/\.$/,'');
+  return g?`${g}. ${d}`:d;
+}
+function numeroALetras(n){
+  const U=['','UN','DOS','TRES','CUATRO','CINCO','SEIS','SIETE','OCHO','NUEVE','DIEZ','ONCE','DOCE','TRECE','CATORCE','QUINCE','DIECISEIS','DIECISIETE','DIECIOCHO','DIECINUEVE','VEINTE','VEINTIUN','VEINTIDOS','VEINTITRES','VEINTICUATRO','VEINTICINCO','VEINTISEIS','VEINTISIETE','VEINTIOCHO','VEINTINUEVE'];
+  const D=['','','','TREINTA','CUARENTA','CINCUENTA','SESENTA','SETENTA','OCHENTA','NOVENTA'];
+  const C=['','CIENTO','DOSCIENTOS','TRESCIENTOS','CUATROCIENTOS','QUINIENTOS','SEISCIENTOS','SETECIENTOS','OCHOCIENTOS','NOVECIENTOS'];
+  const c999=x=>{if(x===0)return'';if(x===100)return'CIEN';const c=Math.floor(x/100),r=x%100;let t=C[c];
+    if(r){t+=(t?' ':'')+(r<30?U[r]:D[Math.floor(r/10)]+(r%10?' Y '+U[r%10]:''))}return t};
+  const ent=Math.floor(Math.round(n*100)/100),cent=Math.round((n-ent)*100);
+  const mill=Math.floor(ent/1e6),mil=Math.floor(ent%1e6/1000),res=ent%1000;let t='';
+  if(mill)t+=mill===1?'UN MILLON':c999(mill)+' MILLONES';
+  if(mil)t+=(t?' ':'')+(mil===1?'MIL':c999(mil)+' MIL');
+  if(res)t+=(t?' ':'')+c999(res);
+  if(!t)t='CERO';
+  const de=(mill&&!mil&&!res)?' DE':'';
+  return `${t}${de} PESOS ${String(cent).padStart(2,'0')}/100 M.N.`;
+}
+
+// --- guardar archivos, compartir por WhatsApp y respaldos (igual que en la bitácora) ---
+let DLS=null;
+(async()=>{try{if(window.claude&&claude.use)DLS=await claude.use('downloads')}catch(e){DLS=null}})();
+const nomArchivo=t=>String(t||'obra').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\s.-]/g,'').replace(/\s+/g,' ').trim()||'obra';
+const fechaArchivo=()=>{const n=new Date(),z=x=>String(x).padStart(2,'0');return `${z(n.getDate())}-${z(n.getMonth()+1)}-${n.getFullYear()} ${z(n.getHours())}h${z(n.getMinutes())}`};
+function guardarArchivo(name,blob){
+  if(DLS)return DLS.save({filename:name,data:blob});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return Promise.resolve();
+}
+async function guardar(r,titulo,esResp){
+  if(!r)return;
+  try{await guardarArchivo(r.name,r.blob);if(esResp){S.ultResp=new Date().toISOString();save();pintarRespaldo()}aviso(r,titulo)}
+  catch(e){alertBox(e&&e.code==='declined'?'Se canceló la descarga.':'No se pudo guardar el archivo.')}
+}
+// Abre el menú de compartir del teléfono (WhatsApp, Drive, correo…). Si no se puede, guarda el archivo y explica cómo mandarlo.
+async function compartir(r,esResp){
+  if(!r)return;
+  const intentos=[new File([r.blob],r.name,{type:r.blob.type||'application/octet-stream'})];
+  if(/\.json$/.test(r.name))intentos.push(new File([r.blob],r.name.replace(/\.json$/,'.txt'),{type:'text/plain'}));
+  for(const f of intentos){
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f],title:r.name.replace(/\.[^.]+$/,'')});if(esResp){S.ultResp=new Date().toISOString();save();pintarRespaldo()}return}
+      catch(e){if(e&&e.name==='AbortError')return}
+    }
+  }
+  try{await guardarArchivo(r.name,r.blob);if(esResp){S.ultResp=new Date().toISOString();save();pintarRespaldo()}}catch(e){}
+  aviso(r,'Archivo guardado',true);
+}
+function aviso(r,titulo,sinShare){
+  document.querySelector('.aviso')?.remove();
+  const el=document.createElement('div');el.className='aviso';el.setAttribute('role','status');
+  el.innerHTML=`<b>${esc(titulo)}</b><p class="nm">${esc(r.name)}</p>
+  <p class="sub">${sinShare?'Este navegador no deja mandar el archivo directo a WhatsApp. Ya quedó en tu carpeta de <b>Descargas</b>: abre WhatsApp, toca el clip (adjuntar) › Documento y elígelo.':'Quedó en tu carpeta de <b>Descargas</b>.'}</p>
+  <div class="acts">${sinShare?'<a class="wa" href="https://wa.me/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;text-decoration:none;min-height:40px">Abrir WhatsApp</a>':'<button class="wa" data-av="wa">Enviar por WhatsApp</button>'}<button data-av="x">Listo</button></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;if(b.dataset.av==='wa'){el.remove();compartir(r)}else el.remove()});
+  setTimeout(()=>el.isConnected&&el.remove(),20000);
+}
+function armarRespaldo(){
+  const data={app:'obrapp-presupuesto',ver:1,creado:new Date().toISOString(),presupuesto:JSON.parse(ser())};
+  delete data.presupuesto.ultResp;
+  return {name:`Respaldo presupuesto ${nomArchivo(S.datos.nombre)} ${fechaArchivo()}.json`,blob:new Blob([JSON.stringify(data)],{type:'application/json'})};
+}
+async function restaurar(file){
+  let data;try{data=JSON.parse(await file.text())}catch(e){}
+  if(data&&data.app==='bitacora-obra'){alertBox('Ese archivo es un respaldo de la bitácora. Para traer los datos de la obra usa «Importar desde bitácora» en el cuadro de datos.');return}
+  const P=data&&data.app==='obrapp-presupuesto'&&data.presupuesto;
+  if(!P||!Array.isArray(P.etapas)||!Array.isArray(P.items)){alertBox('Ese archivo no es un respaldo del presupuesto.');return}
+  const n=P.items.length,nom=(P.datos&&P.datos.nombre)||'sin nombre';
+  dlg(`<h2>Restaurar presupuesto</h2><p>Se cargará <b>${esc(nom)}</b> con ${n} concepto${n===1?'':'s'}${(P.planos||[]).length?' y '+P.planos.length+' plano'+(P.planos.length===1?'':'s'):''}.<br><span class="sub">Respaldo del ${esc(new Date(data.creado).toLocaleString('es-MX'))}</span></p>
+  <p class="sub">Reemplaza el presupuesto que tienes abierto. Si lo quieres conservar, respáldalo antes.</p>
+  <div class="acts"><button class="pri" id="rok">Restaurar</button><button data-close>Cancelar</button></div>`);
+  $('rok').onclick=async()=>{snap();const ult=S.ultResp;S={...fresh(),...P,ultResp:ult};DVER++;for(const [k,v] of Object.entries(data.img||{}))await guardarImg(k,v);limpiarImgs();if(!S.datos)S.datos=DATOS0();llenarCapitulos();close();render();alertBox(`Presupuesto «${nom}» restaurado.`)};
+}
+document.addEventListener('change',ev=>{if(ev.target.id==='fRest'&&ev.target.files[0]){restaurar(ev.target.files[0]);ev.target.value=''}});
+function pintarRespaldo(){
+  const dias=S.ultResp?Math.floor((Date.now()-new Date(S.ultResp))/864e5):null,vence=S.items.length&&(dias===null||dias>7);
+  if(!$('resp'))return;$('resp').className='card resp'+(vence?' warn':'');
+  $('resp').innerHTML=`<h2>Respaldo</h2>
+  <p class="sub" style="margin:0 0 4px">Tu trabajo se guarda solo en este dispositivo y navegador. ${S.ultResp?'Último respaldo: <b>'+esc(new Date(S.ultResp).toLocaleDateString('es-MX'))+'</b>.':'Aún no has respaldado.'} ${vence?'<b class="rec">Te recomiendo respaldar.</b>':''}</p>
+  <p class="sub" style="margin:0">El respaldo es un archivo que guardas en Drive o mandas por WhatsApp, y con él recuperas el presupuesto en este u otro teléfono.</p>
+  <div class="acts"><button class="btn pri" id="bResp">Respaldar</button><button id="bRespWa" class="btn wa">Enviar respaldo por WhatsApp</button>
+  <label class="btn">Restaurar<input type="file" id="fRest" accept=".json,.txt,application/json,text/plain" hidden></label></div>`;
+}
+
+// --- vistas (pestañas de abajo, igual que la bitácora) ---
+let TABV='pres';
+const IC={
+  gen:'<svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11M14 13h3M14 16h3"/></svg>',
+  x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  wa:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.1z"/><path d="M9 9.5c.3 1.8 1.7 3.6 3.6 4.4l1.2-1.1 1.8.8-.4 1.6c-3.4.2-6.6-3-6.4-6.4l1.6-.4.8 1.8z"/></svg>',
+  dl:'<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>',
+  ok:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+  up:'<svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+  down:'<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'
+};
+function setTab(t){if(t!=='pres'&&$('q2'))cerrarQ2(true);TABV=t;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['pres','gen','pla','res','dat','pdf'].forEach(k=>$('t-'+k).hidden=k!==t);render();window.scrollTo(0,0)}
+
+const totEtapa=id=>S.items.filter(i=>i.e===id).reduce((a,i)=>a+imp(i),0);
+const subtotal=()=>S.items.reduce((a,i)=>a+imp(i),0);
+
+function render(){
+  const sub=subtotal();
+  $('bObra').textContent=S.datos.nombre;
+  $('bTot').textContent=mx(sub*1.16);
+  if(TABV==='pres')vPres();
+  else if(TABV==='res')vRes();
+  else if(TABV==='gen')vGen();
+  else if(TABV==='pla')vPla();
+  else if(TABV==='dat')vDat();
+  else vPdf();
+  save();$('sv').textContent='Guardado';
+}
+
+// --- Presupuesto ---
+function vPres(){
+  const e=E();
+  $('etapas').innerHTML=S.etapas.map(x=>`<button class="chip ${x.id===e.id?'on':''}" data-e="${x.id}">${esc(x.n)}<small>${mx(totEtapa(x.id)).replace('.00','')}</small></button>`).join('')
+    +'<button class="chip add" id="addE">+ Etapa</button><button class="chip" id="editE">Editar etapa</button>';
+  const cnt=id=>S.items.filter(i=>i.e===e.id&&i.p===id).length;
+  $('parts').innerHTML=`<button class="pt ${S.pSel==='all'?'on':''}" data-p="all" style="--c:#2E3A1F"><i>∑</i>Todas</button>`+
+    S.partidas.map(p=>{const c=cnt(p.id),inE=e.parts.includes(p.id);
+      return `<button class="pt ${S.pSel===p.id?'on':''} ${inE||c?'':'off'}" data-p="${p.id}" style="--c:${p.c}" title="${esc(p.n)}"><i>${esc(p.ab)}</i>${esc(p.n)}${c?`<em>${c}</em>`:''}</button>`}).join('')+
+    '<button class="pt add" id="addP"><i>+</i>Nueva partida</button>';
+  const opts=S.partidas.filter(p=>e.parts.includes(p.id)).concat(S.partidas.filter(p=>!e.parts.includes(p.id)));
+  const dv=S.pSel!=='all'?S.pSel:(e.parts[0]||S.partidas[0].id);
+  $('dest').innerHTML=opts.map(p=>`<option value="${p.id}" ${p.id===dv?'selected':''}>${esc(p.n)}${e.parts.includes(p.id)?'':' (fuera de etapa)'}</option>`).join('');
+  $('ttl').textContent=e.n+(S.pSel!=='all'?' · '+P(S.pSel).n:'');
+  $('ttlsub').textContent=mx(totEtapa(e.id));
+  const its=S.items.filter(i=>i.e===e.id&&(S.pSel==='all'||i.p===S.pSel));
+  let h='';
+  S.partidas.forEach(p=>{
+    const g=its.filter(i=>i.p===p.id);if(!g.length)return;
+    h+=`<div class="ph"><i style="background:${p.c}"></i><b>${esc(p.n)}</b><span>${mx(g.reduce((a,i)=>a+imp(i),0))}</span></div>`;
+    h+=g.map((i,gi)=>{const ng=i.gen&&i.gen.rows?i.gen.rows.length:0;
+      return `<article class="ic${ng?' hasg':''}"><div class="ich"><span class="k">${esc(i.clave)}</span><span class="un">${esc(i.unidad)}</span><span class="mv"><button class="x" data-mv="-1" data-mid="${i.id}" ${gi===0?'disabled':''} aria-label="Subir ${esc(i.clave)}">${IC.up}</button><button class="x" data-mv="1" data-mid="${i.id}" ${gi===g.length-1?'disabled':''} aria-label="Bajar ${esc(i.clave)}">${IC.down}</button></span><button class="x" data-del="${i.id}" aria-label="Quitar ${esc(i.clave)}">${IC.x}</button></div>
+      <p class="ds">${esc(i.desc)}</p>${i.grupo?`<p class="gq" title="${esc(i.grupo)}">${esc(i.grupo)}</p>`:''}${i.nota?`<p class="note2">${esc(i.nota)}</p>`:''}${i.ptab?`<p class="pf">Precio: ${esc(i.ptab)}</p>`:''}
+      <div class="icn"><label><span>Cantidad</span><input class="qty in" type="number" step="any" inputmode="decimal" value="${+i.cant||0}" data-q="${i.id}" ${ng?'readonly title="Viene del generador"':''} aria-label="Cantidad de ${esc(i.clave)}"></label>
+      <div><span>P.U.</span><b>${mx(i.pu)}</b></div><div><span>Importe</span><b class="imp">${mx(imp(i))}</b></div></div>
+      <button class="btn gbtn ${ng?'on':''}" data-gen="${i.id}">${IC.gen}${ng?`Generador · ${ng} renglón${ng===1?'':'es'}`:'Números generadores'}</button></article>`}).join('');
+  });
+  $('items').innerHTML=h||`<div class="empty">Sin conceptos aquí. Elige la partida en «Agregar a», busca en el tabulador y toca <b>+</b>.</div>`;
+  $('tabinfo').textContent=S.tabCustom?`${S.tabCustom.length} conceptos · ${S.tabNombre||'tabulador propio'}`
+    :OFI.err?'No se pudo cargar el tabulador CDMX. Ábrelo desde un servidor (GitHub Pages) o carga el Excel.'
+    :OFI.tab.length?`${OFI.tab.length.toLocaleString('es-MX')} conceptos · ${OFI.nombre} · indirecto ${OFI.indirecto}`:'Cargando tabulador…';
+  $('bOficial').hidden=!S.tabCustom;
+}
+
+// --- Resumen por etapas ---
+function vRes(){
+  const sub=subtotal(),mxv=Math.max(1,...S.etapas.map(e=>totEtapa(e.id)));
+  const ngen=S.items.filter(i=>i.gen).length;
+  $('t-res').innerHTML=`<div class="mh"><h1>Resumen por etapas</h1></div>
+  <section class="hero"><div class="kp"><div><b>${S.etapas.length}</b><span>Etapas</span></div><div><b>${S.items.length}</b><span>Conceptos</span></div><div><b>${ngen}</b><span>Con generador</span></div><div><b>${S.items.length?Math.round(ngen/S.items.length*100):0}%</b><span>Cuantificado</span></div></div>
+  <p class="htot"><span>Total con IVA</span><b>${mx(sub*1.16)}</b></p></section>`+
+  S.etapas.map(e=>{const t=totEtapa(e.id);
+    const ps=S.partidas.map(p=>{const g=S.items.filter(i=>i.e===e.id&&i.p===p.id);return[p,g,g.reduce((a,i)=>a+imp(i),0)]}).filter(x=>x[1].length);
+    return `<section class="card"><h2>${esc(e.n)}<small>${mx(t)}</small></h2><div class="pzb"><i style="width:${t/mxv*100}%"></i></div>
+    ${ps.length?`<table class="rt"><tbody>${ps.map(([p,g,st])=>`<tr><td><i class="dot" style="background:${p.c}"></i>${esc(p.n)}<small>${g.length} concepto${g.length===1?'':'s'}${g.some(i=>i.gen)?' · '+g.filter(i=>i.gen).length+' con generador':''}</small></td><td class="n">${mx(st)}</td><td class="n pc">${t?Math.round(st/t*100):0}%</td></tr>`).join('')}</tbody></table>`:'<p class="note">Sin conceptos en esta etapa.</p>'}
+    <button class="btn sm" data-ver="${e.id}">Ver en presupuesto</button></section>`}).join('')+
+  `<section class="card"><h2>Totales</h2><table class="rt tot"><tbody>
+  <tr><td>Subtotal</td><td class="n">${mx(sub)}</td></tr><tr><td>IVA 16%</td><td class="n">${mx(sub*.16)}</td></tr>
+  <tr class="gt"><td>Total</td><td class="n">${mx(sub*1.16)}</td></tr></tbody></table>
+  <p class="letra">(${esc(numeroALetras(sub*1.16))})</p></section>`;
+}
+
+// --- Datos del proyecto ---
+function vDat(){
+  const d=S.datos,ei=Math.max(0,ESTADOS.indexOf(d.estado));
+  $('obraCard').innerHTML=`<div class="obw"><div class="por ${d.portada?'':'vac'}">${d.portada?`<img src="${d.portada}" alt="Portada de la obra">`:'<span>Sin foto de portada</span>'}</div>
+  <div><div class="obh"><h2>${esc(d.nombre)}</h2><span class="est e${ei}"><i></i>${esc(d.estado||'En proceso')}</span></div>
+  <p class="ubi">${esc(d.ubic||'Sin ubicación')}${d.contrato?' · Contrato '+esc(d.contrato):''}</p>
+  <dl class="dl">${DL.map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(d[k]||'—')}</dd></div>`).join('')}<div><dt>Inicio</dt><dd>${fmtF(d.inicio)||'—'}</dd></div><div><dt>Término programado</dt><dd>${fmtF(d.fin)||'—'}</dd></div></dl></div></div>`;
+  const f=$('fDatos');
+  if(!f.dataset.ok||f.dataset.ver!==String(DVER)){f.dataset.ok=1;f.dataset.ver=DVER;
+    f.innerHTML=CAMPOS.map(([k,l])=>`<label class="f"><span>${l}</span><input class="in" data-of="${k}" value="${esc(d[k]||'')}"></label>`).join('')+
+    `<div class="g2"><label class="f"><span>Inicio</span><input class="in" type="date" data-of="inicio" value="${esc(d.inicio||'')}"></label><label class="f"><span>Término programado</span><input class="in" type="date" data-of="fin" value="${esc(d.fin||'')}"></label></div>
+    <label class="f"><span>Estado</span><select class="in" data-of="estado">${ESTADOS.map(e=>`<option ${d.estado===e?'selected':''}>${e}</option>`).join('')}</select></label>
+    <label class="f"><span>Descripción breve</span><textarea class="in" data-of="desc" rows="2">${esc(d.desc||'')}</textarea></label>
+    <div class="acts"><label class="btn">Elegir foto de portada<input type="file" id="fPor" accept="image/*" hidden></label>${d.portada?'<button class="btn ghost" id="porX">Quitar foto</button>':''}</div>`;
+  }
+  pintarRespaldo();
+}
+let DVER=0; // cambia cuando los datos se reemplazan desde fuera (importar, restaurar)
+function campoDato(el){
+  const k=el.dataset.of,v=el.value.trim();
+  if(k==='nombre'&&!v)return;
+  S.datos[k]=v;$('sv').textContent='Guardado';render();
+}
+
+// --- Vista y PDF ---
+// --- Números generadores (mismas fórmulas que obrapp · Generadores) ---
+const UG={
+  m3:{f:['Pzas','Largo','Ancho','Alto'],t:'Pzas × Largo × Ancho × Alto'},
+  m2:{f:['Pzas','Largo','Ancho'],t:'Pzas × Largo × Ancho (o alto)'},
+  m:{f:['Pzas','Largo'],t:'Pzas × Largo'},
+  pza:{f:['Cantidad'],t:'Cantidad'},
+  ton:{f:['Long. elem.','Separación','L varilla','kg/m','Pzas'],t:'(Long. ÷ separación) × L varilla × kg/m × Pzas ÷ 1000'},
+  kg:{f:['Long. elem.','Separación','L varilla','kg/m','Pzas'],t:'(Long. ÷ separación) × L varilla × kg/m × Pzas'}
+};
+const uk=un=>{un=norm(un).replace('²','2').replace('³','3').replace(/\.$/,'').trim();
+  if(/^m3$/.test(un))return'm3';if(/^m2$/.test(un))return'm2';if(/^(m|ml|metro|metros)$/.test(un))return'm';
+  if(/^(ton|tonelada|toneladas)$/.test(un))return'ton';if(/^kg$/.test(un))return'kg';return'pza'};
+const numv=r=>r.v.map(x=>parseFloat(x)||0);
+function parcial(k,r){const a=numv(r);if(k==='ton'||k==='kg')return a[1]?a[0]/a[1]*a[2]*a[3]*a[4]/(k==='ton'?1000:1):0;return a.reduce((x,y)=>x*y,1)}
+const totalGen=(k,rows)=>rows.reduce((t,r)=>t+parcial(k,r),0);
+const fmt3=n=>(+n||0).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
+const filaNueva=k=>({eje:'',tramo:'',v:(k==='ton'||k==='kg')?['','0.20','','0.557','1']:UG[k].f.map((_,i)=>i===0&&k!=='pza'?'1':'')});
+let GD=null; // borrador del generador abierto
+function dlgGen(id){
+  const it=S.items.find(i=>i.id===id);if(!it)return;const k=uk(it.unidad),u=UG[k];
+  GD={id,k,rows:JSON.parse(JSON.stringify(it.gen&&it.gen.rows&&it.gen.rows.length?it.gen.rows:[filaNueva(k)]))};
+  dlg(`<div class="gh"><span class="k">${esc(it.clave)}</span><span class="un">${esc(it.unidad)}</span></div>
+  <h2 style="margin:6px 0 2px">Números generadores</h2><p class="ds2">${esc(textoConcepto(it))}</p>
+  <p class="fm">Fórmula: <b>${esc(u.t)}</b>${k==='pza'&&!/^(pza|pieza|piezas)$/i.test(it.unidad)?` · unidad «${esc(it.unidad)}»`:''}</p>
+  <div id="gRows"></div><button class="btn dash" id="gAdd">+ Agregar renglón</button>
+  <div class="gsum"><span>Total del generador</span><b id="gTot">0.000</b></div>
+  <p class="note" id="gCmp"></p>
+  ${S.planos.length?`<label class="f"><span>Croquis de localización (de la biblioteca de planos)</span><select class="in" id="gPl"><option value="">Sin croquis</option>${CATS.map(c=>S.planos.filter(p=>p.cat===c).map(p=>`<option value="${p.id}" ${it.gen&&it.gen.plano===p.id?'selected':''}>${esc(c)} · ${esc(p.nombre)}</option>`).join('')).join('')}</select></label><img id="gPlImg" alt="" style="max-width:100%;max-height:180px;display:${it.gen&&it.gen.plano&&PLIMG[it.gen.plano]?'block':'none'};border:1px solid var(--line);border-radius:8px;background:#fff" src="${it.gen&&it.gen.plano&&PLIMG[it.gen.plano]||''}">`:'<p class="note">Para agregar un croquis de localización, primero carga planos en la pestaña Planos.</p>'}
+  <div class="acts"><button class="btn pri" id="gOk">${IC.ok}Usar como cantidad</button>${it.gen?'<button class="btn ghost" id="gDel">Quitar generador</button>':''}<button class="btn" data-close>Cancelar</button></div>`);
+  pintarFilas();
+  $('gAdd').onclick=()=>{GD.rows.push(filaNueva(k));pintarFilas();const c=$('gRows').lastElementChild;c&&c.querySelector('input').focus()};
+  $('gOk').onclick=()=>{snap();const t=totalGen(k,GD.rows);it.gen={rows:GD.rows,fecha:new Date().toISOString(),plano:$('gPl')?$('gPl').value:''};it.cant=+t.toFixed(3);close();render()};
+  const gd=$('gDel');gd&&(gd.onclick=()=>{snap();delete it.gen;close();render()});
+}
+function pintarFilas(){
+  const u=UG[GD.k],it=S.items.find(i=>i.id===GD.id);
+  $('gRows').innerHTML=GD.rows.map((r,i)=>`<section class="gr"><div class="grh"><b>Renglón ${i+1}</b><span class="gp" id="gp${i}">${fmt3(parcial(GD.k,r))}</span>${GD.rows.length>1?`<button class="x" data-grdel="${i}" aria-label="Quitar renglón ${i+1}">${IC.x}</button>`:''}</div>
+    <div class="g2"><label class="f"><span>Eje</span><input class="in" data-gr="${i}" data-gf="eje" value="${esc(r.eje)}"></label><label class="f"><span>Tramo</span><input class="in" data-gr="${i}" data-gf="tramo" value="${esc(r.tramo)}"></label></div>
+    <div class="gn">${u.f.map((l,j)=>`<label class="f"><span>${l==='Cantidad'?'Cantidad ('+esc(it.unidad)+')':l}</span><input class="in" inputmode="decimal" data-gr="${i}" data-gj="${j}" value="${esc(r.v[j])}"></label>`).join('')}</div></section>`).join('');
+  calcGen();
+}
+function calcGen(){
+  if(!GD)return;const it=S.items.find(i=>i.id===GD.id);
+  GD.rows.forEach((r,i)=>{const e=$('gp'+i);e&&(e.textContent=fmt3(parcial(GD.k,r)))});
+  const t=totalGen(GD.k,GD.rows);$('gTot').textContent=fmt3(t)+' '+it.unidad;
+  $('gCmp').textContent=`Importe con este generador: ${mx(t*it.pu)}${it.cant&&!it.gen?` · cantidad actual en el presupuesto: ${fmt3(it.cant)}`:''}`;
+}
+document.addEventListener('input',ev=>{const el=ev.target;
+  if(el.dataset.gr!==undefined&&GD){const r=GD.rows[+el.dataset.gr];if(el.dataset.gf)r[el.dataset.gf]=el.value;else{r.v[+el.dataset.gj]=el.value;calcGen()}}});
+
+// --- imágenes de planos en IndexedDB (no caben en el almacenamiento normal del navegador) ---
+const idb={db:null,
+  open(){return new Promise(r=>{try{const q=indexedDB.open('obrapp-presupuesto'+(PID?':'+PID:''),1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>{this.db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})},
+  put(k,v){return new Promise(r=>{if(!this.db)return r();try{const t=this.db.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=()=>r();t.onerror=()=>r()}catch(e){r()}})},
+  del(k){if(!this.db)return;try{this.db.transaction('img','readwrite').objectStore('img').delete(k)}catch(e){}},
+  all(){return new Promise(r=>{const o={};if(!this.db)return r(o);try{const q=this.db.transaction('img').objectStore('img').openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r(o);o[c.key]=c.value;c.continue()};q.onerror=()=>r(o)}catch(e){r(o)}})}
+};
+let PLIMG={}; // id -> dataURL
+const CATS=['Arquitectónico','Estructural','Instalaciones','Otros'];
+async function guardarImg(id,url){PLIMG[id]=url;await idb.put(id,url)}
+function borrarImg(id){delete PLIMG[id];idb.del(id)}
+function limpiarImgs(){const vivos=new Set(S.planos.map(p=>p.id));Object.keys(PLIMG).forEach(k=>{if(!vivos.has(k))borrarImg(k)})}
+// Reescala a JPEG para que el plano pese poco pero se lea bien impreso.
+function aJPEG(src,max=2400,q=.85){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  ok({url:c.toDataURL('image/jpeg',q),w:c.width,h:c.height})};im.onerror=()=>ok(null);im.src=src})}
+// Une el plano de la bitácora con sus capas dibujadas, para traerlo tal como se ve allá.
+function aplanar(base,capas){return new Promise(ok=>{const im=new Image();im.onload=async()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);
+  for(const cp of capas){if(!cp.src||cp.vis===false||cp.visible===false)continue;await new Promise(r=>{const l=new Image();l.onload=()=>{x.globalAlpha=cp.op!=null?+cp.op:1;x.drawImage(l,0,0,c.width,c.height);x.globalAlpha=1;r()};l.onerror=r;l.src=cp.src})}
+  ok(await aJPEG(c.toDataURL('image/png')))};im.onerror=()=>ok(null);im.src=base})}
+let PDFJS=null;
+function cargarPdfJs(){if(PDFJS)return Promise.resolve(PDFJS);return new Promise((ok,no)=>{
+  const usar=()=>{const L=window.pdfjsLib;if(!L)return false;L.GlobalWorkerOptions.workerSrc=window.__pdfw;PDFJS=L;ok(L);return true};
+  const cargar=(src,w,sig)=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>{window.__pdfw=w;usar()||sig()};sc.onerror=sig;document.head.appendChild(sc)};
+  cargar('lib/pdf.min.js','lib/pdf.worker.min.js',()=>cargar('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',()=>no(new Error('pdf.js'))));
+})}
+async function cargarPlanos(files){
+  const cat=$('plCat').value||'Otros',msg=$('plMsg');let n=0;msg.hidden=false;
+  for(const f of files){
+    try{
+      if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){
+        msg.textContent=`Abriendo ${f.name}…`;const L=await cargarPdfJs();
+        const pdf=await L.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,tot=Math.min(pdf.numPages,30);
+        for(let k=1;k<=tot;k++){msg.textContent=`${f.name}: hoja ${k} de ${tot}…`;
+          const pg=await pdf.getPage(k),v0=pg.getViewport({scale:1}),sc=Math.min(3,2400/Math.max(v0.width,v0.height)),v=pg.getViewport({scale:sc});
+          const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+          await pg.render({canvasContext:x,viewport:v}).promise;
+          const id='pl'+uid();await guardarImg(id,c.toDataURL('image/jpeg',.85));
+          S.planos.push({id,nombre:f.name.replace(/\.pdf$/i,'')+(tot>1?` · hoja ${k}`:''),cat,w:c.width,h:c.height});n++}
+        if(pdf.numPages>30)toast('Se cargaron las primeras 30 hojas del PDF');
+      }else{
+        const r=await aJPEG(await leerURL(f));if(!r)continue;const id='pl'+uid();await guardarImg(id,r.url);
+        S.planos.push({id,nombre:f.name.replace(/\.[^.]+$/,''),cat,w:r.w,h:r.h});n++}
+    }catch(e){alertBox(`No se pudo leer «${f.name}». Si es un PDF, revisa tu conexión (el lector de PDF se descarga la primera vez) o expórtalo a imagen.`)}
+  }
+  msg.hidden=true;save();render();if(n)toast(`${n} plano${n===1?'':'s'} agregado${n===1?'':'s'}`);
+}
+function vPla(){
+  $('plCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+  if(!S.planos.length){$('plList').innerHTML='<div class="empty">Aún no hay planos. Cárgalos aquí arriba o impórtalos desde la bitácora en Datos.</div>';return}
+  $('plList').innerHTML=CATS.filter(c=>S.planos.some(p=>p.cat===c)).map(c=>`<h3 class="eh2">${c}</h3>`+S.planos.filter(p=>p.cat===c).map(p=>{
+    const usos=S.items.filter(i=>i.gen&&i.gen.plano===p.id).length;
+    return `<section class="card plc"><button class="th" data-ver-pl="${p.id}" aria-label="Ver ${esc(p.nombre)}"><img src="${PLIMG[p.id]||''}" alt=""></button>
+    <div><input class="in" data-pln="${p.id}" value="${esc(p.nombre)}" aria-label="Nombre del plano"><select class="in" data-plc="${p.id}" aria-label="Categoría">${CATS.map(x=>`<option ${x===p.cat?'selected':''}>${x}</option>`).join('')}</select>
+    <p class="note" style="margin:0 0 6px">${usos?`Croquis en ${usos} generador${usos===1?'':'es'}`:'Sin usar en generadores'}</p>
+    <div class="acts" style="margin:0"><button class="btn sm" data-ver-pl="${p.id}">Ver</button><button class="btn sm ghost" data-del-pl="${p.id}">Eliminar</button></div></div></section>`}).join('')).join('');
+}
+function verPlano(id){const p=S.planos.find(x=>x.id===id);if(!p)return;let z=1;
+  dlg(`<h2>${esc(p.nombre)}</h2><p class="sub" style="margin:-6px 0 8px">${esc(p.cat)}</p><div class="visor" id="visor"><img id="vimg" src="${PLIMG[id]||''}" alt="${esc(p.nombre)}"></div>
+  <div class="acts"><button class="btn" id="zM" aria-label="Alejar">−</button><button class="btn" id="zP" aria-label="Acercar">+</button><button class="btn" data-close>Cerrar</button></div>`);
+  const ap=()=>{$('vimg').style.width=(z*100)+'%'};$('zP').onclick=()=>{z=Math.min(6,z*1.5);ap()};$('zM').onclick=()=>{z=Math.max(1,z/1.5);ap()};
+}
+
+// --- catálogo de generadores (pestaña Generadores) ---
+let GF='all',GQ='';
+function vGen(){
+  const tot=S.items.length,con=S.items.filter(i=>i.gen&&i.gen.rows&&i.gen.rows.length).length;
+  const w=norm(GQ).split(/\s+/).filter(Boolean);
+  const ok=i=>(GF==='all'||(GF==='si')===!!i.gen)&&(!w.length||w.every(x=>norm(i.clave+' '+i.desc).includes(x)));
+  let h=`<div class="mh"><h1>Números generadores</h1></div>
+  <section class="hero"><div class="kp"><div><b>${tot}</b><span>Conceptos en el catálogo</span></div><div><b>${con}</b><span>Con generador</span></div><div><b>${tot-con}</b><span>Por cuantificar</span></div><div><b>${tot?Math.round(con/tot*100):0}%</b><span>Avance</span></div></div></section>
+  <section class="card"><input class="in" id="gq" type="search" placeholder="Buscar concepto por clave o descripción" value="${esc(GQ)}" aria-label="Buscar concepto">
+  <div class="bar" style="margin-top:8px;padding:0">${[['all','Todos'],['si','Con generador'],['no','Sin generador']].map(([k,l])=>`<button class="chip ${GF===k?'on':''}" data-gf="${k}">${l}</button>`).join('')}</div></section>`;
+  if(!tot)h+='<div class="empty">El catálogo se arma con los conceptos del presupuesto. Agrégalos en la pestaña Presupuesto.</div>';
+  let n=0;
+  S.etapas.forEach(e=>{const bloques=S.partidas.map(p=>[p,S.items.filter(i=>i.e===e.id&&i.p===p.id&&ok(i))]).filter(x=>x[1].length);if(!bloques.length)return;
+    h+=`<h3 class="eh2">${esc(e.n)}</h3>`+bloques.map(([p,g])=>`<div class="ph"><i style="background:${p.c}"></i><b>${esc(p.n)}</b><span>${g.length}</span></div>`+g.map(i=>{n++;const ng=i.gen&&i.gen.rows?i.gen.rows.length:0;
+      return `<button class="gcard ${ng?'si':''}" data-gen="${i.id}"><div class="top2"><span class="k">${marcar(i.clave,w)}</span><span class="un">${esc(i.unidad)}</span><span class="bd">${ng?`Generador · ${ng} renglón${ng===1?'':'es'}`:'Sin generador'}</span></div>
+      <p class="ds">${marcar(i.desc,w)}</p><p class="q">Cantidad: <b>${fmt3(i.cant)} ${esc(i.unidad)}</b>${i.gen&&i.gen.plano?' · con croquis':''}</p></button>`}).join('')).join('')});
+  if(tot&&!n)h+='<div class="empty">Ningún concepto coincide.</div>';
+  const foco=document.activeElement&&document.activeElement.id==='gq',pos=foco?document.activeElement.selectionStart:0;
+  $('t-gen').innerHTML=h;
+  if(foco){const q=$('gq');q.focus();q.setSelectionRange(pos,pos)}
+}
+document.addEventListener('input',ev=>{if(ev.target.id==='gq'){GQ=ev.target.value;clearTimeout(vGen.t);vGen.t=setTimeout(vGen,200)}});
+
+// --- respaldo con planos ---
+function respaldoCompleto(){
+  const data={app:'obrapp-presupuesto',ver:2,creado:new Date().toISOString(),presupuesto:JSON.parse(ser()),img:{}};
+  delete data.presupuesto.ultResp;S.planos.forEach(p=>{if(PLIMG[p.id])data.img[p.id]=PLIMG[p.id]});
+  return {name:`Respaldo presupuesto ${nomArchivo(S.datos.nombre)} ${fechaArchivo()}.json`,blob:new Blob([JSON.stringify(data)],{type:'application/json'})};
+}
+
+// --- libro PDF: presupuesto, catálogo de conceptos, un generador por hoja y planos ---
+const fmtImg=u=>/^data:image\/png/.test(u)?'PNG':'JPEG';
+function encabezado(doc,titulo,sub){
+  const W=doc.internal.pageSize.getWidth(),M=12;
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(46,58,31);doc.text(lat(titulo),M,M+4);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(90,90,90);
+  doc.text(lat(sub||S.datos.nombre),W-M,M+4,{align:'right'});
+  doc.setDrawColor(245,124,0);doc.setLineWidth(.8);doc.line(M,M+7,W-M,M+7);
+  return M+11;
+}
+function firmas(doc,y,x0,ancho){
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=x0??12,d=S.datos;
+  if(y>H-22){doc.addPage();y=60}
+  const fir=[['Elaboró',''],['Residencia',d.residente],['Supervisión',d.supervisor]],cw=(ancho??W-24)/3,lw=Math.min(30,cw/2-4);
+  doc.setFont('helvetica','normal');doc.setDrawColor(80,80,80);doc.setLineWidth(.3);
+  fir.forEach(([t,n],k)=>{const cx=M+cw*k+cw/2;doc.line(cx-lw,y,cx+lw,y);doc.setFontSize(8.5);doc.setTextColor(20,20,20);doc.text(lat(n)||' ',cx,y+4,{align:'center'});doc.setTextColor(90,90,90);doc.text(t,cx,y+8,{align:'center'})});
+}
+function imagenEnCaja(doc,url,x,y,w,h){
+  const p=doc.getImageProperties(url),k=Math.min(w/p.width,h/p.height),iw=p.width*k,ih=p.height*k;
+  doc.addImage(url,fmtImg(url),x+(w-iw)/2,y+(h-ih)/2,iw,ih);
+}
+const conGen=()=>S.items.filter(i=>i.gen&&i.gen.rows&&i.gen.rows.length);
+function armarPDF(){
+  if(!window.jspdf||!window.jspdf.jsPDF){alertBox('No se pudo cargar el generador de PDF. Revisa tu conexión e intenta de nuevo.');return null}
+  const L=S.libro,secs=[L.pres&&S.items.length,L.cat&&S.items.length,L.gen&&conGen().length,L.pla&&S.planos.length];
+  if(!secs.some(Boolean)){alertBox(S.items.length||S.planos.length?'Elige al menos una sección con contenido para el libro.':'El presupuesto no tiene conceptos ni planos todavía.');return null}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'letter'});
+  if(!doc.autoTable){alertBox('Falta el complemento de tablas del PDF. Revisa tu conexión e intenta de nuevo.');return null}
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=12,d=S.datos;
+  const TEAL=[46,58,31],CLA=[180,88,0],GRIS=[90,90,90],VERDE=[71,90,46],CLARO=[232,238,221];
+  const secPag={};let primera=true;
+  const hoja=nombre=>{if(!primera)doc.addPage();primera=false;secPag[doc.getNumberOfPages()]=nombre};
+  const marcarSec=nombre=>{for(let k=1;k<=doc.getNumberOfPages();k++)if(!secPag[k])secPag[k]=nombre};
+  const par=(a,b)=>[{content:a,styles:{fontStyle:'bold',textColor:GRIS,fontSize:7.5}},{content:lat(b)||'-'}];
+  const base={theme:'grid',styles:{fontSize:8,cellPadding:1.5,lineColor:[210,210,210],lineWidth:.2,textColor:[20,20,20],valign:'top'},headStyles:{fillColor:VERDE,textColor:255,fontStyle:'bold',fontSize:8}};
+
+  // 1. PRESUPUESTO
+  if(secs[0]){hoja('Presupuesto');
+    let y=encabezado(doc,'PRESUPUESTO DE OBRA','Fecha de elaboración: '+new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'}));
+    const fotoW=d.portada?52:0,y0=y;
+    doc.autoTable({startY:y0,margin:{left:M,right:M+(fotoW?fotoW+4:0)},theme:'grid',
+      styles:{fontSize:9,cellPadding:1.6,lineColor:[200,200,200],lineWidth:.2,textColor:[20,20,20],valign:'middle'},columnStyles:{0:{cellWidth:30},2:{cellWidth:30}},
+      body:[[{content:lat(d.nombre),colSpan:3,styles:{fontStyle:'bold',fontSize:12,textColor:CLA}},{content:lat(d.estado||''),styles:{halign:'center',fontStyle:'bold'}}],
+        [...par('Ubicación',d.ubic),...par('No. de contrato',d.contrato)],[...par('Cliente / dependencia',d.cliente),...par('Contratista',d.contratista)],
+        [...par('Supervisión',d.supervisor),...par('Residencia',d.residente)],[...par('Inicio',fmtF(d.inicio)),...par('Término programado',fmtF(d.fin))],
+        ...(d.desc?[[{content:'Descripción',styles:{fontStyle:'bold',textColor:GRIS,fontSize:7.5}},{content:lat(d.desc),colSpan:3}]]:[])]});
+    y=doc.lastAutoTable.finalY;
+    if(fotoW){try{const h=fotoW*3/4;doc.addImage(d.portada,'JPEG',W-M-fotoW,y0,fotoW,h);y=Math.max(y,y0+h)}catch(e){}}
+    y+=6;let sub=0;const resumen=[];
+    S.etapas.forEach(e=>{const body=[];let te=0;
+      S.partidas.forEach(p=>{const g=S.items.filter(i=>i.e===e.id&&i.p===p.id);if(!g.length)return;
+        const st=g.reduce((a,i)=>a+imp(i),0);te+=st;
+        body.push([{content:lat(p.n).toUpperCase(),colSpan:6,styles:{fontStyle:'bold',fillColor:[253,235,214],textColor:[90,44,0]}}]);
+        g.forEach(i=>body.push([lat(i.clave),textoConcepto(i)+(i.nota?`\n(${lat(i.nota)})`:''),lat(i.unidad),(+i.cant||0).toLocaleString('es-MX',{maximumFractionDigits:3}),mxp(i.pu),mxp(imp(i))]));
+        body.push([{content:'Subtotal '+lat(p.n),colSpan:5,styles:{halign:'right',fontStyle:'bold'}},{content:mxp(st),styles:{fontStyle:'bold'}}])});
+      if(!body.length)return;resumen.push([lat(e.n),mxp(te)]);sub+=te;
+      if(y>H-50){doc.addPage();y=M+4}
+      doc.autoTable({...base,startY:y,margin:{left:M,right:M,top:M+4},showHead:'everyPage',
+        head:[[{content:lat(e.n).toUpperCase(),colSpan:6,styles:{halign:'left',fillColor:TEAL,fontSize:10}}],['Clave','Concepto','Unidad','Cantidad','P.U.','Importe']],
+        body:[...body,[{content:'TOTAL '+lat(e.n).toUpperCase(),colSpan:5,styles:{halign:'right',fontStyle:'bold',fillColor:CLARO}},{content:mxp(te),styles:{fontStyle:'bold',fillColor:CLARO}}]],
+        columnStyles:{0:{cellWidth:22,fontStyle:'bold',textColor:CLA},2:{cellWidth:15,halign:'center'},3:{cellWidth:20,halign:'right'},4:{cellWidth:25,halign:'right'},5:{cellWidth:28,halign:'right'}}});
+      y=doc.lastAutoTable.finalY+6});
+    const yRes=y;
+    doc.autoTable({startY:y,margin:{left:W-M-110,right:M},theme:'grid',pageBreak:'avoid',head:[[{content:'RESUMEN',colSpan:2,styles:{halign:'left'}}]],
+      body:[...resumen,[{content:'Subtotal',styles:{fontStyle:'bold'}},{content:mxp(sub),styles:{fontStyle:'bold'}}],['IVA 16%',mxp(sub*.16)],
+        [{content:'TOTAL',styles:{fontStyle:'bold',fontSize:11,textColor:CLA}},{content:mxp(sub*1.16),styles:{fontStyle:'bold',fontSize:11,textColor:CLA}}]],
+      styles:{fontSize:9,cellPadding:1.8,lineColor:[210,210,210],lineWidth:.2,textColor:[20,20,20]},headStyles:{fillColor:TEAL},columnStyles:{1:{halign:'right',cellWidth:42}}});
+    y=doc.lastAutoTable.finalY+5;doc.setFontSize(8.5);doc.setTextColor(20,20,20);doc.setFont('helvetica','bold');
+    doc.text(doc.splitTextToSize(`(${numeroALetras(sub*1.16)})`,W-2*M),M,y);
+    // Firmas debajo del importe con letra; si no caben, a la izquierda del resumen (misma hoja).
+    const pRes=doc.lastAutoTable.startPageNumber||doc.getNumberOfPages();
+    if(y+28<=H-22)firmas(doc,y+28);
+    else if(doc.getNumberOfPages()===pRes&&yRes+16<=H-22){firmas(doc,yRes+16,M,W-2*M-120)}
+    else firmas(doc,H);
+    marcarSec('Presupuesto');
+  }
+
+  // 2. CATÁLOGO DE CONCEPTOS
+  if(secs[1]){hoja('Catálogo de conceptos');let y=encabezado(doc,'CATÁLOGO DE CONCEPTOS');let num=0;
+    S.etapas.forEach(e=>{const body=[];
+      S.partidas.forEach(p=>{const g=S.items.filter(i=>i.e===e.id&&i.p===p.id);if(!g.length)return;
+        body.push([{content:lat(p.n).toUpperCase(),colSpan:5,styles:{fontStyle:'bold',fillColor:[253,235,214],textColor:[90,44,0]}}]);
+        g.forEach(i=>body.push([String(++num),lat(i.clave),textoConcepto(i),lat(i.unidad),(+i.cant||0).toLocaleString('es-MX',{maximumFractionDigits:3})]))});
+      if(!body.length)return;if(y>H-50){doc.addPage();y=M+4}
+      doc.autoTable({...base,startY:y,margin:{left:M,right:M,top:M+4},showHead:'everyPage',
+        head:[[{content:lat(e.n).toUpperCase(),colSpan:5,styles:{halign:'left',fillColor:TEAL,fontSize:10}}],['No.','Clave','Descripción del concepto','Unidad','Cantidad']],body,
+        columnStyles:{0:{cellWidth:10,halign:'center'},1:{cellWidth:24,fontStyle:'bold',textColor:CLA},3:{cellWidth:18,halign:'center'},4:{cellWidth:26,halign:'right'}}});
+      y=doc.lastAutoTable.finalY+6});
+    marcarSec('Catálogo de conceptos');
+  }
+
+  // 3. NÚMEROS GENERADORES: uno por hoja
+  if(secs[2]){conGen().forEach(i=>{hoja('Números generadores');const k=uk(i.unidad),u=UG[k],e=S.etapas.find(x=>x.id===i.e)||{n:''};
+    let y=encabezado(doc,'NÚMEROS GENERADORES','Fecha: '+new Date(i.gen.fecha||Date.now()).toLocaleDateString('es-MX'));
+    doc.autoTable({startY:y,margin:{left:M,right:M},theme:'grid',styles:{fontSize:8.5,cellPadding:1.5,lineColor:[200,200,200],lineWidth:.2,textColor:[20,20,20]},columnStyles:{0:{cellWidth:28},2:{cellWidth:28}},
+      body:[[...par('Obra',d.nombre),...par('No. de contrato',d.contrato)],[...par('Ubicación',d.ubic),...par('Etapa / partida',`${e.n} · ${P(i.p).n}`)],
+        [{content:'Clave',styles:{fontStyle:'bold',textColor:GRIS,fontSize:7.5}},{content:lat(i.clave),styles:{fontStyle:'bold',textColor:CLA,fontSize:10}},...par('Unidad',i.unidad)],
+        [{content:'Concepto',styles:{fontStyle:'bold',textColor:GRIS,fontSize:7.5}},{content:textoConcepto(i),colSpan:3}]]});
+    y=doc.lastAutoTable.finalY+4;
+    doc.autoTable({...base,startY:y,margin:{left:M,right:M,top:M+4},showHead:'everyPage',
+      head:[[{content:'Fórmula: '+lat(u.t),colSpan:u.f.length+3,styles:{halign:'left',fillColor:TEAL}}],['Eje','Tramo',...u.f.map(x=>lat(x==='Cantidad'?'Cantidad ('+i.unidad+')':x)),'Parcial']],
+      body:[...i.gen.rows.map(r=>[lat(r.eje),lat(r.tramo),...r.v.map(v=>lat(v)),fmt3(parcial(k,r))]),
+        [{content:'TOTAL',colSpan:u.f.length+2,styles:{halign:'right',fontStyle:'bold',fillColor:CLARO}},{content:fmt3(totalGen(k,i.gen.rows))+' '+lat(i.unidad),styles:{fontStyle:'bold',fillColor:CLARO,textColor:CLA}}]],
+      columnStyles:Object.fromEntries([...Array(u.f.length+1)].map((_,j)=>[j+2,{halign:'right'}]))});
+    y=doc.lastAutoTable.finalY+5;
+    const img=i.gen.plano&&PLIMG[i.gen.plano],pl=i.gen.plano&&S.planos.find(x=>x.id===i.gen.plano);
+    if(img){if(y>H-70){doc.addPage();y=M+4}
+      const hb=H-y-42;doc.setDrawColor(190,190,190);doc.setLineWidth(.3);doc.rect(M,y,W-2*M,hb);
+      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...TEAL);doc.text(lat('CROQUIS DE LOCALIZACIÓN · '+(pl?pl.nombre:'')),M+2,y+4);
+      try{imagenEnCaja(doc,img,M+2,y+6,W-2*M-4,hb-8)}catch(err){}
+      y+=hb+4}
+    firmas(doc,y+14<=H-22?H-22:y+18)});
+    marcarSec('Números generadores');
+  }
+
+  // 4. BIBLIOTECA DE PLANOS: un plano por hoja
+  if(secs[3]){CATS.forEach(c=>S.planos.filter(p=>p.cat===c).forEach(p=>{hoja('Planos');
+    const y=encabezado(doc,'PLANO · '+p.nombre,c);const img=PLIMG[p.id];
+    if(img){try{imagenEnCaja(doc,img,M,y,W-2*M,H-y-12)}catch(err){}}}));
+    marcarSec('Planos');
+  }
+
+  // Pie de página con sección y número de página
+  const fuente=lat(S.tabCustom?('Precios: '+S.tabNombre):`Precios: ${OFI.nombre||'Tabulador CDMX'} (indirecto ${OFI.indirecto||''})`);
+  const n=doc.getNumberOfPages();
+  for(let k=1;k<=n;k++){doc.setPage(k);doc.setFontSize(7.5);doc.setTextColor(...GRIS);
+    doc.text(lat(`${d.nombre} · ${secPag[k]||''}${secPag[k]==='Presupuesto'?' · '+fuente:''}`),M,H-6);doc.text(`Página ${k} de ${n}`,W-M,H-6,{align:'right'})}
+  return {name:`Presupuesto ${nomArchivo(d.nombre)} ${fechaArchivo()}.pdf`,blob:doc.output('blob')};
+}
+
+// --- Libro PDF: vista previa en pantalla ---
+function vPdf(){
+  const L=S.libro,ng=conGen().length;
+  $('secs').innerHTML=[['pres','Presupuesto',`${S.items.length} conceptos con importes, resumen y firmas`],['cat','Catálogo de conceptos','Clave, descripción, unidad y cantidad, sin precios'],
+    ['gen','Números generadores',`${ng} generador${ng===1?'':'es'}, uno por hoja, con croquis si lo tiene`],['pla','Biblioteca de planos',`${S.planos.length} plano${S.planos.length===1?'':'s'}, uno por hoja`]]
+    .map(([k,t,s2],i)=>`<label><span class="num">${i+1}</span><span style="flex:1">${t}<small>${s2}</small></span><input type="checkbox" data-sec="${k}" ${L[k]?'checked':''}></label>`).join('');
+  const d=S.datos,sub=subtotal();let out='';
+  const fila=(a,b)=>`<td class="lb">${a}</td><td>${esc(b||'-')}</td>`;
+  if(L.pres){let h=`<span class="sec">1 · Presupuesto</span><div class="hd"><b>PRESUPUESTO DE OBRA</b><span>Fecha: ${new Date().toLocaleDateString('es-MX')}</span></div>
+    <div class="cd ${d.portada?'cf':''}"><table class="cdt"><tr><td colspan="3" class="on">${esc(d.nombre)}</td><td class="es">${esc(d.estado)}</td></tr>
+    <tr>${fila('Ubicación',d.ubic)}${fila('No. de contrato',d.contrato)}</tr><tr>${fila('Cliente / dependencia',d.cliente)}${fila('Contratista',d.contratista)}</tr>
+    <tr>${fila('Supervisión',d.supervisor)}${fila('Residencia',d.residente)}</tr><tr>${fila('Inicio',fmtF(d.inicio))}${fila('Término programado',fmtF(d.fin))}</tr>
+    ${d.desc?`<tr><td class="lb">Descripción</td><td colspan="3">${esc(d.desc)}</td></tr>`:''}</table>${d.portada?`<img src="${d.portada}" alt="">`:''}</div>`;
+    S.etapas.forEach(e=>{if(!S.items.some(i=>i.e===e.id))return;
+      h+=`<table class="pt2"><thead><tr><th colspan="6" class="eh">${esc(e.n)}</th></tr><tr><th>Clave</th><th>Concepto</th><th>Unidad</th><th class="n">Cantidad</th><th class="n">P.U.</th><th class="n">Importe</th></tr></thead><tbody>`;
+      S.partidas.forEach(p=>{const g=S.items.filter(i=>i.e===e.id&&i.p===p.id);if(!g.length)return;
+        h+=`<tr class="pr"><td colspan="6">${esc(p.n.toUpperCase())}</td></tr>`+g.map(i=>`<tr><td class="k">${esc(i.clave)}</td><td>${esc(textoConcepto(i))}${i.gen?' <span class="gtag">G</span>':''}</td><td class="c">${esc(i.unidad)}</td><td class="n">${(+i.cant||0).toLocaleString('es-MX',{maximumFractionDigits:3})}</td><td class="n">${mx(i.pu)}</td><td class="n">${mx(imp(i))}</td></tr>`).join('')
+          +`<tr class="st"><td colspan="5">Subtotal ${esc(p.n)}</td><td class="n">${mx(g.reduce((a,i)=>a+imp(i),0))}</td></tr>`});
+      h+=`<tr class="te"><td colspan="5">TOTAL ${esc(e.n.toUpperCase())}</td><td class="n">${mx(totEtapa(e.id))}</td></tr></tbody></table>`});
+    if(!S.items.length)h+='<p class="vacio">El presupuesto no tiene conceptos todavía. Agrégalos en la pestaña Presupuesto.</p>';
+    else h+=`<table class="rs"><thead><tr><th colspan="2">RESUMEN</th></tr></thead><tbody>${S.etapas.filter(e=>S.items.some(i=>i.e===e.id)).map(e=>`<tr><td>${esc(e.n)}</td><td class="n">${mx(totEtapa(e.id))}</td></tr>`).join('')}
+      <tr><td><b>Subtotal</b></td><td class="n"><b>${mx(sub)}</b></td></tr><tr><td>IVA 16%</td><td class="n">${mx(sub*.16)}</td></tr><tr class="gt"><td>TOTAL</td><td class="n">${mx(sub*1.16)}</td></tr></tbody></table>
+      <p class="lt">(${esc(numeroALetras(sub*1.16))})</p>
+      <div class="fir">${[['Elaboró',''],['Residencia',d.residente],['Supervisión',d.supervisor]].map(([t,n])=>`<div><i></i><b>${esc(n)||'&nbsp;'}</b><span>${t}</span></div>`).join('')}</div>`;
+    out+=`<div class="paper">${h}</div>`}
+  if(L.cat&&S.items.length){let num=0,h=`<span class="sec">2 · Catálogo de conceptos</span><div class="hd"><b>CATÁLOGO DE CONCEPTOS</b><span>${esc(d.nombre)}</span></div>`;
+    S.etapas.forEach(e=>{if(!S.items.some(i=>i.e===e.id))return;
+      h+=`<table class="pt2"><thead><tr><th colspan="5" class="eh">${esc(e.n)}</th></tr><tr><th>No.</th><th>Clave</th><th>Descripción del concepto</th><th>Unidad</th><th class="n">Cantidad</th></tr></thead><tbody>`;
+      S.partidas.forEach(p=>{const g=S.items.filter(i=>i.e===e.id&&i.p===p.id);if(!g.length)return;
+        h+=`<tr class="pr"><td colspan="5">${esc(p.n.toUpperCase())}</td></tr>`+g.map(i=>`<tr><td class="c">${++num}</td><td class="k">${esc(i.clave)}</td><td>${esc(textoConcepto(i))}</td><td class="c">${esc(i.unidad)}</td><td class="n">${(+i.cant||0).toLocaleString('es-MX',{maximumFractionDigits:3})}</td></tr>`).join('')});
+      h+='</tbody></table>'});
+    out+=`<div class="paper">${h}</div>`}
+  if(L.gen)conGen().forEach((i,n)=>{const k=uk(i.unidad),u=UG[k],e=S.etapas.find(x=>x.id===i.e)||{n:''},img=i.gen.plano&&PLIMG[i.gen.plano];
+    out+=`<div class="paper"><span class="sec">3 · Generador ${n+1} de ${conGen().length}</span><div class="hd"><b>NÚMEROS GENERADORES</b><span>Fecha: ${new Date(i.gen.fecha||Date.now()).toLocaleDateString('es-MX')}</span></div>
+    <table class="cdt gdat"><tr>${fila('Obra',d.nombre)}${fila('No. de contrato',d.contrato)}</tr><tr>${fila('Ubicación',d.ubic)}${fila('Etapa / partida',e.n+' · '+P(i.p).n)}</tr>
+    <tr><td class="lb">Clave</td><td class="on">${esc(i.clave)}</td>${fila('Unidad',i.unidad)}</tr><tr><td class="lb">Concepto</td><td colspan="3">${esc(textoConcepto(i))}</td></tr></table>
+    <table class="pt2 gtb" style="margin-top:8px"><thead><tr><th colspan="${u.f.length+3}" class="eh">Fórmula: ${esc(u.t)}</th></tr><tr><th>Eje</th><th>Tramo</th>${u.f.map(x=>`<th class="n">${esc(x==='Cantidad'?'Cantidad ('+i.unidad+')':x)}</th>`).join('')}<th class="n">Parcial</th></tr></thead><tbody>
+    ${i.gen.rows.map(r=>`<tr><td>${esc(r.eje)}</td><td>${esc(r.tramo)}</td>${r.v.map(x=>`<td class="n">${esc(x)}</td>`).join('')}<td class="n">${fmt3(parcial(k,r))}</td></tr>`).join('')}
+    <tr class="te"><td colspan="${u.f.length+2}">TOTAL</td><td class="n">${fmt3(totalGen(k,i.gen.rows))} ${esc(i.unidad)}</td></tr></tbody></table>
+    ${img?`<div class="croq"><b>CROQUIS DE LOCALIZACIÓN</b><img src="${img}" alt=""></div>`:''}</div>`});
+  if(L.pla)CATS.forEach(c=>S.planos.filter(p=>p.cat===c).forEach(p=>{out+=`<div class="paper"><span class="sec">4 · Planos · ${esc(c)}</span><div class="hd"><b>PLANO · ${esc(p.nombre)}</b><span>${esc(d.nombre)}</span></div><img class="plimg" src="${PLIMG[p.id]||''}" alt=""></div>`}));
+  $('paper').innerHTML=out||'<div class="empty">Elige al menos una sección.</div>';
+}
+document.addEventListener('change',ev=>{const k=ev.target.dataset.sec;if(k){S.libro[k]=ev.target.checked;render()}});
+
+// --- eventos ---
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.t){setTab(b.dataset.t);return}
+  if(b.dataset.e){S.eSel=b.dataset.e;S.pSel='all';render()}
+  else if(b.dataset.p){S.pSel=b.dataset.p;render()}
+  else if(b.dataset.ver){S.eSel=b.dataset.ver;S.pSel='all';setTab('pres')}
+  else if(b.dataset.gen)dlgGen(b.dataset.gen);
+  else if(b.dataset.gf){GF=b.dataset.gf;vGen()}
+  else if(b.dataset.verPl)verPlano(b.dataset.verPl);
+  else if(b.dataset.delPl){const id=b.dataset.delPl,pl=S.planos.find(x=>x.id===id),usos=S.items.filter(i=>i.gen&&i.gen.plano===id).length;
+    dlg(`<h2>Eliminar plano</h2><p>¿Eliminar <b>${esc(pl.nombre)}</b> de la biblioteca?${usos?` Se quitará como croquis de ${usos} generador${usos===1?'':'es'}.`:''}</p><div class="acts"><button class="pri" id="plOk">Eliminar</button><button data-close>Cancelar</button></div>`);
+    $('plOk').onclick=()=>{S.planos=S.planos.filter(x=>x.id!==id);S.items.forEach(i=>{if(i.gen&&i.gen.plano===id)i.gen.plano=''});borrarImg(id);close();render();toast('Plano eliminado')}}
+  else if(b.dataset.grdel!==undefined&&GD){GD.rows.splice(+b.dataset.grdel,1);pintarFilas()}
+  else if(b.id==='addP')dlgPartida();
+  else if(b.id==='addE')dlgEtapa(true);
+  else if(b.id==='editE')dlgEtapa(false);
+  else if(b.dataset.add){const t=TAB().find(x=>x.clave===b.dataset.add);const p=$('dest').value;snap();
+    if(!E().parts.includes(p))E().parts.push(p);
+    S.items.push({id:uid(),e:E().id,p,clave:t.clave,desc:t.desc,grupo:t.grupo||'',unidad:t.unidad,cant:0,pu:t.pu,ptab:S.tabCustom?S.tabNombre:'Tabulador CDMX '+((OFI.nombre||'').split('·')[1]||'').trim()});render();
+    toast(`${t.clave} agregado a ${P(p).n}`);
+    const q=document.querySelector('.qty[data-q="'+S.items.at(-1).id+'"]');q&&window.innerWidth>860&&(q.focus(),q.select())}
+  else if(b.dataset.mv){moverConcepto(b.dataset.mid,+b.dataset.mv)}
+  else if(b.dataset.del){snap();S.items=S.items.filter(i=>i.id!==b.dataset.del);render()}
+  else if(b.id==='bMuros')dlgMuros();
+  else if(b.id==='bConcepto')dlgConcepto();
+  else if(b.id==='bNuevo')dlgNuevo();
+  else if(b.id==='bOficial'){snap();S.tabCustom=null;S.tabNombre=null;llenarCapitulos();render()}
+  else if(b.id==='bUndo'){const h=hist.pop();if(h){S=JSON.parse(h);DVER++;llenarCapitulos();render();toast('Se deshizo el último cambio')}else toast('No hay cambios que deshacer')}
+  else if(b.id==='bXlsx')descargarExcel();
+  else if(b.id==='bPdf'){const r=armarPDF();r&&guardar(r,'PDF guardado')}
+  else if(b.id==='bPdfWa'){const r=armarPDF();r&&compartir(r)}
+  else if(b.id==='bResp')guardar(respaldoCompleto(),'Respaldo guardado',true);
+  else if(b.id==='bRespWa')compartir(respaldoCompleto(),true);
+  else if(b.id==='porX'){snap();S.datos.portada='';DVER++;render()}
+  else if(b.id==='bCopy'){
+    const L=[...filasDatos(),[],['Etapa','Partida','Clave','Concepto','Unidad','Cantidad','P.U.','Importe']];
+    S.etapas.forEach(e=>S.partidas.forEach(p=>S.items.filter(i=>i.e===e.id&&i.p===p.id).forEach(i=>L.push([e.n,p.n,i.clave,i.desc,i.unidad,i.cant,i.pu,imp(i).toFixed(2)]))));
+    navigator.clipboard.writeText(L.map(r=>r.join('\t')).join('\n')).then(()=>toast('Copiado: pégalo en Excel'),()=>alertBox('El navegador no permitió copiar.'));
+  }
+});
+document.addEventListener('change',async ev=>{const el=ev.target;
+  if(el.dataset.q){snap();const it=S.items.find(i=>i.id===el.dataset.q);it.cant=parseFloat(el.value)||0;render()}
+  else if(el.dataset.of){snap();campoDato(el)}
+  else if(el.id==='fPlano'&&el.files.length){const f=[...el.files];el.value='';cargarPlanos(f)}
+  else if(el.dataset.pln){const p=S.planos.find(x=>x.id===el.dataset.pln);p.nombre=el.value.trim()||p.nombre;save()}
+  else if(el.dataset.plc){const p=S.planos.find(x=>x.id===el.dataset.plc);p.cat=el.value;render()}
+  else if(el.id==='gPl'){const im=$('gPlImg');im.src=PLIMG[el.value]||'';im.style.display=el.value&&PLIMG[el.value]?'block':'none'}
+  else if(el.id==='fPor'&&el.files[0]){const u=await miniatura(await leerURL(el.files[0]));el.value='';if(u){snap();S.datos.portada=u;DVER++;render();toast('Foto de portada lista')}}
+});
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+['q','q2'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(tDeb);tDeb=setTimeout(search,180)}));
+$('q').addEventListener('focus',abrirQ2);$('q').addEventListener('input',abrirQ2);
+// Al salir de las dos barras sin segunda palabra, la segunda se esconde.
+$('qbox').addEventListener('focusout',()=>setTimeout(()=>{if(!$('qbox').contains(document.activeElement)&&!$('q2').value)cerrarQ2()},150));
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();abrirQ2();$('q2').focus()}});
+$('cap').addEventListener('change',search);
+$('qg').addEventListener('change',search);
+
+{const t=new URLSearchParams(location.search).get('tab');setTab(['pres','gen','pla','res','dat','pdf'].includes(t)?t:'pres')}
+if(PID)OBRAPP.barra('Presupuesto');
+// Deslizar desde la orilla izquierda: cierra la hoja abierta; si no hay, regresa al proyecto (o a la pestaña Presupuesto).
+if(window.OBRAPP&&OBRAPP.gestoAtras)OBRAPP.gestoAtras(()=>{
+  if($('ov').classList.contains('on')){close();GD=null;return}
+  if(PID){location.href='../index.html#/p/'+encodeURIComponent(PID);return}
+  if(TABV!=='pres')setTab('pres');
+},{puede:()=>$('ov').classList.contains('on')||!!PID||TABV!=='pres'});
+cargarOficial();
+(async()=>{await idb.open();PLIMG=await idb.all();limpiarImgs();render()})();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register(PID?'../sw.js':'sw.js').catch(()=>{});
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "obrapp · Proyectos de obra",
+  "short_name": "obrapp",
+  "description": "Bitácora, presupuesto, números generadores y planos por proyecto de obra.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F2F4EE",
+  "theme_color": "#2E3A1F",
+  "lang": "es-MX",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
